@@ -15,13 +15,13 @@ For this semester, the scope is narrowed to a single-broker MVP built around the
 
 ## Roles
 - Project Lead: Sandhya
-- Project Manager: replace this with first name of person(s) that assume this role >>
-- Architect / Tech lead: << replace this with first name of person(s) that assume this role >>
-- Developers: << Samruddhi, Sandhya, Dhruv
-- DevOps / Automation: << Dhurv 
-- Test Engineer: << Jared 
-- UX Designer: << replace this with first name of person(s) that assume this role >>
-- Requirements Engineer: << Jared 
+- Project Manager: Sandhya
+- Architect / Tech lead: Dhruv
+- Developers: Samruddhi, Sandhya, Dhruv
+- DevOps / Automation:  Dhurv 
+- Test Engineer: Jared 
+- UX Designer: Dhruv
+- Requirements Engineer: Jared 
 
 
 ## Project Risks
