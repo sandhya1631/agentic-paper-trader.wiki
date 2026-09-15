@@ -2,11 +2,11 @@
 * [Project Overview](../wiki)
 * [Project Board] add link here to project board
 ### Requirements
-* [Epics/Feature/Stories](../wiki/epics-features-stories)
+* [Epics/Feature/Stories](../wiki/Epics-%7C-Features-%7C-Stories)
 * [UX Prototypes](../wiki/prototypes)
 
 ### Architecture
-* [Technology stack](../wiki/arch-tech-stack)
+* [Technology stack](../wiki/Architecture-Tech-Stack)
 * [Architecture Diagrams](../wiki/arch-diagrams)
 * [Automation](../wiki/automation)
 
