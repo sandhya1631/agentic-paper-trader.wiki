@@ -7,7 +7,7 @@
 
 ### Architecture
 * [Technology stack](../wiki/Architecture-Tech-Stack)
-* [Architecture Diagrams](../wiki/arch-diagrams)
+* [Architecture Diagrams](../wiki/Architecture-Diagrams)
 * [Automation](../wiki/automation)
 
 ### Data
