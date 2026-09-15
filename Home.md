@@ -18,7 +18,7 @@ For this semester, the scope is narrowed to a single-broker MVP built around the
 - Project Manager: Sandhya
 - Architect / Tech lead: Dhruv
 - Developers: Samruddhi, Sandhya, Dhruv
-- DevOps / Automation:  Dhurv 
+- DevOps / Automation:  Dhurv, Samruddhi
 - Test Engineer: Jared 
 - UX Designer: Dhruv
 - Requirements Engineer: Jared 
