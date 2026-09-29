@@ -16,7 +16,7 @@
 | #23 | Technical Indicator Math |
 | #39 | Login & Register Page UI |
 
-## Carried into Sprint 2 (not finished in time)
+## Carried into Sprint 1 (not finished in time)
 - #19 — Encrypted Alpaca Credential Vault
 - #24 — Account & Portfolio Polling
 - #25 — Order Placement & Confirmation
