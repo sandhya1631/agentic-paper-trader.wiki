@@ -21,6 +21,13 @@
 
 ### Status
 
+##### Sprint 0
+* [Sprint 0 Objectives](../wiki/start-sprint0-plan)
+* [Mid Sprint 0 status](../wiki/mid-sprint0-status)
+* [End Sprint 0 status](../wiki/end-sprint0-status)
+
+
+
 ##### Sprint 1
 * [Sprint 1 Objectives](../wiki/start-sprint1-plan)
 * [Mid Sprint 1 status](../wiki/mid-sprint1-status)
