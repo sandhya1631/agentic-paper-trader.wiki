@@ -327,133 +327,40 @@ flowchart LR
 - Kubernetes and real-money infrastructure are outside the MVP scope.
 
 ---
-
 ## 5. Agent Decision Sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
 
-    actor Operator
-    participant Scheduler as Celery Beat
-    participant API as FastAPI Control API
-    participant Agent as Agent Orchestrator
-    participant Market as Market Service
-    participant Indicators as Indicator Service
-    participant DB as PostgreSQL
-    participant LLM as LLM Adapter
-    participant Policy as Policy Engine
-    participant Approval as Approval Service
-    participant Broker as Alpaca Paper API
+    participant Scheduler
+    participant Agent as Agent Layer
+    participant LLM
+    participant Policy
+    participant Broker as Paper Broker
 
-    alt Scheduled cycle
-        Scheduler->>Agent: Request scheduled cycle
-    else Manual cycle
-        Operator->>API: POST /agents/{id}/trigger
-        API->>Agent: Request manual cycle
+    Scheduler->>Agent: Start cycle
+    Agent->>LLM: Send structured context
+    LLM-->>Agent: Return action proposal
+    Agent->>Policy: Validate proposal
+    Policy-->>Agent: Allow or deny
+
+    alt Proposal allowed
+        Agent->>Broker: Submit paper order
+        Broker-->>Agent: Return order result
+    else Proposal denied
+        Agent->>Agent: Record rejection
     end
 
-    Agent->>DB: Acquire agent-cycle lock
-    Agent->>DB: Load configuration and kill-switch state
-
-    alt Agent disabled or kill switch enabled
-        Agent->>DB: Record SKIPPED cycle and reason
-    else Execution permitted
-        Agent->>Market: Request market, account and position state
-
-        Market->>Broker: Fetch market clock, bars and quote
-        Broker-->>Market: Return market information
-
-        Market->>Broker: Fetch account, positions and open orders
-        Broker-->>Market: Return account information
-
-        Market->>Market: Validate freshness and completeness
-
-        alt Data missing or stale
-            Market-->>Agent: Return invalid snapshot
-            Agent->>DB: Record FAILED or HOLD result
-        else Data valid
-            Market->>Indicators: Calculate RSI-14 and SMA-20/50
-            Indicators-->>Agent: Return deterministic indicators
-
-            Agent->>DB: Store snapshot and context hash
-            Agent->>LLM: Submit bounded AgentContext
-            LLM-->>Agent: Return structured DecisionProposal
-
-            alt Proposal malformed
-                Agent->>LLM: Submit one schema-repair request
-                LLM-->>Agent: Return repaired proposal or error
-            end
-
-            alt Proposal still invalid
-                Agent->>DB: Record FAILED cycle
-            else Proposal valid
-                Agent->>DB: Store validated proposal
-
-                Agent->>Policy: Evaluate proposal and authoritative state
-                Policy-->>Agent: Return ALLOW or DENY with evidence
-                Agent->>DB: Store every policy evaluation
-
-                alt Policy denied
-                    Agent->>DB: Mark cycle REJECTED
-                    Agent-->>API: Publish rejected decision
-                    API-->>Operator: Display rejection and policy evidence
-                else Policy allowed
-                    alt Approval mode is REQUIRED
-                        Agent->>Approval: Create expiring approval request
-                        Approval-->>Operator: Display pending decision
-
-                        alt Operator rejects
-                            Operator->>Approval: Reject proposal with reason
-                            Approval->>DB: Store rejection
-                        else Approval expires
-                            Approval->>DB: Store expired approval
-                        else Operator approves
-                            Operator->>Approval: Approve unchanged proposal
-                            Approval-->>Agent: Return approval record
-                        end
-                    else Approval mode is AUTO
-                        Agent->>Agent: Continue automatically
-                    end
-
-                    Agent->>DB: Reload kill-switch and configuration
-                    Agent->>Market: Refresh quote, account and open orders
-
-                    Market->>Broker: Request current authoritative state
-                    Broker-->>Market: Return current state
-                    Market-->>Agent: Return refreshed execution state
-
-                    Agent->>Policy: Re-evaluate final execution policies
-                    Policy-->>Agent: Return final ALLOW or DENY
-
-                    alt Final check denied
-                        Agent->>DB: Record final rejection
-                        Agent-->>API: Publish rejected decision
-                        API-->>Operator: Display final rejection
-                    else Final check allowed
-                        Agent->>DB: Store PENDING_SUBMISSION order
-                        Agent->>Broker: Submit ApprovedOrder with client order ID
-                        Broker-->>Agent: Return order ID and current status
-                        Agent->>DB: Store broker result and audit event
-                        Agent-->>API: Publish completed cycle
-                        API-->>Operator: Update dashboard and audit timeline
-                    end
-                end
-            end
-        end
-    end
-
-    Agent->>DB: Release agent-cycle lock
+    Agent-->>Scheduler: Publish cycle result
 ```
 
-### Sequence Guarantees
+### Sequence Summary
 
-- Scheduled and manual cycles cannot overlap.
-- Stale or incomplete data causes the cycle to fail safely.
-- Malformed LLM output never reaches the broker.
-- Every policy result is stored.
-- Human approval cannot modify the proposed order.
-- Policies and the kill switch are checked again before submission.
-- Only the Broker Gateway can communicate with the trading endpoint.
-- Stable client order IDs prevent duplicate submissions.
-- Every result appears in the audit timeline.
+1. The Scheduler starts a trading cycle.
+2. The Agent sends structured market context to the LLM.
+3. The LLM returns a `BUY`, `SELL`, or `HOLD` proposal.
+4. The Policy layer validates the proposal.
+5. An allowed proposal is submitted to the Paper Broker.
+6. A denied proposal is rejected without contacting the broker.
+7. The Agent publishes the final cycle result.
