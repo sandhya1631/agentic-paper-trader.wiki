@@ -3,7 +3,7 @@
 * [Project Board](https://github.com/users/sandhya1631/projects/2/views/1)
 ### Requirements
 * [Epics/Feature/Stories](../wiki/Epics-%7C-Features-%7C-Stories)
-* [UX Prototypes](../wiki/prototypes)
+* [UX Prototypes](../wiki/Prototypes)
 
 ### Architecture
 * [Solution Overview](../wiki/Solution-Overview)
