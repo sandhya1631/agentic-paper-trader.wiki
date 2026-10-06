@@ -36,15 +36,6 @@ tracked to closure.
 | Human Approval Workflow | 🟡 in progress | ⬜ | ⬜ | ⬜ | ⬜ |
 | Dashboard & Observability | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 
-## Resource Utilization
-
-| Team Member | Last Week | This Week |
-|---|---|---|
-| Samruddhi | Merged #52 (Tool Schema Definition & Validation) and #57 (Encrypted Alpaca Credential Vault); resolved merge conflicts against `main`; reviewed PRs #59, #65, #86, #87 | #27 Validate/repair malformed LLM output; fix hardcoded limit on #29; #33 Agent Reasoning & Audit Trail UI |
-| Dhruv | Merged #51 (configuration); opened PR #86 (market data validation) and addressed review feedback on free-tier API constraints | Close out PR #86; #28 Execute scheduled decision cycles; #32 Real-Time Portfolio UI |
-| Sandhya | Opened PR #87 (enforce maximum allocation) | Fix #29 to read per-agent config instead of a hardcoded limit; #30 Enforce sufficient cash/reserve; #31 Market-hours validation |
-| Jared | Merged #59 (install & verify local LLM) and #65 (wire broker to credential vault, closing #7) | #67 Versioned system prompt architecture; #69 Persist agent-cycle state |
-
 
 ## Resource Utilization
 
