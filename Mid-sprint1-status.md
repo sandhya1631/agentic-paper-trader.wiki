@@ -45,6 +45,17 @@ tracked to closure.
 | Sandhya | Opened PR #87 (enforce maximum allocation) | Fix #29 to read per-agent config instead of a hardcoded limit; #30 Enforce sufficient cash/reserve; #31 Market-hours validation |
 | Jared | Merged #59 (install & verify local LLM) and #65 (wire broker to credential vault, closing #7) | #67 Versioned system prompt architecture; #69 Persist agent-cycle state |
 
+
+## Resource Utilization
+
+| Team Member | Last Week | This Week |
+|---|---|---|
+| **Samruddhi** | Merged #37 (FastAPI + Async PostgreSQL setup, closing #17), #40 (JWT auth, closing #18), #41 (Login/Register UI, closing #39), #49 (Abstracted LLM Client Factory, closing #21), #50 (Fetch Candlestick OHLCV Data, closing #22), #52 (Tool Schema Definition & Validation, closing #26), and #57 (Encrypted Alpaca Credential Vault, closing #19) — on #57, fixed all 5 of Jared's review findings (invalid Fernet key placeholder, missing fail-fast on a bad encryption key, missing DB-level uniqueness constraint, docstring overclaiming key-rotation support, missing tests) and resolved a merge conflict against `main`. Reviewed and approved #59 and #65; reviewed #86 and #87, raising concrete issues in both. | Assigned: #27 (validate/repair malformed LLM output), #29 (fix hardcoded allocation limit), #30, #31, #33, #60, #62, #63, #66, #67, #68, #69, #70, #72, #73, #76, #78, #79, #82, plus shared #84/#85 (end-to-end workflow, final testing). Immediate focus: #27, #29 fix, #33. |
+| **Dhruv** | Merged #47 (DB schemas/enums/models) and #48 (configuration). Merged #51 (configuration) — bundled several fixes: a 72-byte password-length validation bug, a Docker Compose update, a merge-conflict resolution, Alpaca order-placement integration, Swagger UI endpoint wiring, and CI/CD fixes. Opened PR #86 (market data quality validation) and, in review, clarified that the free-tier Alpaca API forces per-symbol requests, the IEX feed, and a relaxed bar-count check. | Assigned: #28, #32, #60, #62, #67, #69, #74 (shared w/ Sandhya), #77 (shared w/ Sandhya), #78, #80 (shared w/ Sandhya), plus shared #84/#85. Immediate focus: close out PR #86, then #28, #32. |
+| **Sandhya** | Merged #46 (Technical Indicator Math, closing #23). Opened PR #87 (enforce maximum allocation, closing #29) — currently under review. | Assigned: #29 (fix to read per-agent config instead of hardcoded limit), #30, #31, #34, #38, #63, #66, #68, #70, #72, #73, #74 (shared), #76, #77 (shared), #79, #80 (shared), #82, plus shared #84/#85. Immediate focus: #29 fix, #30, #31. |
+| **Jared** | Merged #36 (Frontend Setup & UI Scaffold), #44 (fixed a password-crash bug #42, isolated the test DB from the app DB #43), #45 (CI pipeline, closing #20), #59 (install & verify local LLM, closing #56), and #65 (wired the broker to the credential vault, closing #7). Also did a project-hygiene pass this morning, manually closing 11 stale issues/epics that were already functionally done but not yet marked closed on GitHub: #1, #6, #8, #9, #10, #24, #25, #35, #38, #53, #54, #55. | Not individually assigned to any open story right now — only on the shared end-of-project issues #84 (end-to-end workflow) and #85 (final testing & documentation) alongside the rest of the team. |
+
+
 ## Team Activities
 
 - **Code review: PR #57 (Encrypted Credential Vault)** — Purpose: pre-merge review.
