@@ -86,3 +86,68 @@ tracked to closure.
   during review to enforce a flat 10% ceiling rather than the existing per-agent
   `max_symbol_allocation` config field. Being corrected before merge so per-agent limits
   configured below 10% are actually honored.
+
+
+## Team Activities
+
+- **Code review: PR #57 (Encrypted Alpaca Credential Vault)**
+  - Purpose: Pre-merge review of the credential-encryption vault (issue #19).
+  - Participants: Jared (reviewer), Samruddhi (author).
+  - Outcome: 5 findings raised — invalid Fernet key placeholder in `.env.example`,
+    missing fail-fast error handling for a missing/malformed encryption key, missing
+    DB-level uniqueness constraint on connected accounts, a docstring overclaiming
+    key-rotation support, and missing test coverage. All 5 fixed and verified before merge.
+
+- **Code review: PR #65 (Broker ↔ Credential Vault wiring)**
+  - Purpose: Pre-merge review closing out issue #7 (wiring the broker to use vault-stored
+    credentials instead of plaintext).
+  - Participants: Dhruv (reviewer/approver), Jared (author).
+  - Outcome: Approved. The credential-resolution design (vault-first, dev-only fallback,
+    fail loud on decrypt failure) was settled during this review rather than beforehand.
+
+- **Code review: PR #86 (Market Data Quality Validation)**
+  - Purpose: Pre-merge review of the 6-check OHLCV validation logic (issue #58).
+  - Participants: Samruddhi (reviewer), Dhruv (author).
+  - Outcome: Three concerns raised — sequential per-symbol requests replacing a single
+    batched request, a validation check disabled in production (`min_bars=0`), and an
+    undocumented feed/lookback-window change. Dhruv clarified all three are required
+    workarounds for free-tier Alpaca API limits (the old approach returned 0 bars for
+    every symbol). Concerns withdrawn; approved, with a follow-up ask to document the
+    reasoning in-code/PR description for future readers.
+
+- **Code review: PR #87 (Enforce Maximum Allocation)**
+  - Purpose: Pre-merge review of the 10% max-symbol-allocation policy (issue #29).
+  - Participants: Samruddhi (reviewer), Sandhya (author).
+  - Outcome: Test coverage confirmed correct, but found the 10% cap is hardcoded rather
+    than reading the existing per-agent `max_symbol_allocation` config field. Fix
+    requested before merge — currently open, not yet resolved.
+
+## Changes and Major Decisions
+
+- **Design decision — credential resolution order (made during PR #65 review).**
+  Change: Broker now resolves Alpaca credentials vault-first; falls back to
+  `.env`/header values only when `APP_ENV=development`; a connected-but-undecryptable
+  account fails with a 500 instead of silently falling back.
+  Reason: Enforce encryption on the live trading path without breaking the existing
+  shared local dev/demo flow.
+  Impact: Production/staging environments can no longer execute trades using plaintext
+  fallback credentials — encryption is now actually enforced, not just stored.
+
+- **Technical/approach change — market data fetch strategy (PR #86).**
+  Change: Switched from one batched multi-symbol Alpaca request to one request per
+  symbol, pinned to `feed=DataFeed.IEX`, with a relaxed minimum-bar-count check.
+  Reason: The team's free-tier Alpaca keys return 0 bars for every symbol under the
+  previous batched/strict-tier assumptions — the feature was non-functional without
+  this change for anyone not on a paid data plan.
+  Impact: `/market-data/bars` now makes more outbound requests per call (higher latency,
+  more rate-limit exposure) — accepted as a necessary tradeoff given the account tier;
+  this reasoning was undocumented until raised in review and should be written down.
+
+- **Process finding — risk policy not yet honoring per-agent config (PR #87, open).**
+  Change in progress: The maximum-allocation check currently enforces a flat 10% ceiling
+  instead of consulting the already-existing per-agent `max_symbol_allocation` field.
+  Reason: Found during review; the DB schema already supports a tighter per-agent limit,
+  but the new policy code never reads it.
+  Impact: Not yet merged — if shipped as-is, an agent configured below 10% would still be
+  allowed to allocate up to the full 10%, silently bypassing its own configured limit.
+
