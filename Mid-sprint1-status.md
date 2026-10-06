@@ -47,46 +47,6 @@ tracked to closure.
 | **Jared** | Merged #36 (Frontend Setup & UI Scaffold), #44 (fixed a password-crash bug #42, isolated the test DB from the app DB #43), #45 (CI pipeline, closing #20), #59 (install & verify local LLM, closing #56), and #65 (wired the broker to the credential vault, closing #7). Also did a project-hygiene pass this morning, manually closing 11 stale issues/epics that were already functionally done but not yet marked closed on GitHub: #1, #6, #8, #9, #10, #24, #25, #35, #38, #53, #54, #55. | Not individually assigned to any open story right now — only on the shared end-of-project issues #84 (end-to-end workflow) and #85 (final testing & documentation) alongside the rest of the team. |
 
 
-## Team Activities
-
-- **Code review: PR #57 (Encrypted Credential Vault)** — Purpose: pre-merge review.
-  Participants: Jared (reviewer), Samruddhi (author). Outcome: 5 findings raised (invalid
-  Fernet key placeholder, missing fail-fast on a bad encryption key, missing DB-level
-  uniqueness constraint, docstring overclaiming key-rotation support, missing tests) — all
-  fixed and verified before merge.
-- **Code review: PR #65 (Broker ↔ Credential Vault wiring)** — Purpose: pre-merge review
-  closing issue #7. Participants: Dhruv (reviewer/approver), Jared (author). Outcome:
-  approved; vault-primary / dev-only-fallback credential resolution design confirmed
-  during review.
-- **Code review: PR #86 (Market Data Quality Validation)** — Purpose: pre-merge review.
-  Participants: Samruddhi (reviewer), Dhruv (author). Outcome: three concerns raised
-  (sequential per-symbol requests, a disabled bar-count check, an undocumented feed/lookback
-  change); Dhruv clarified all three are required workarounds for free-tier Alpaca API
-  limits. Concerns withdrawn, approved pending a documentation follow-up.
-- **Code review: PR #87 (Enforce Maximum Allocation)** — Purpose: pre-merge review.
-  Participants: Samruddhi (reviewer), Sandhya (author). Outcome: tests confirmed correct,
-  but the 10% cap was found to be hardcoded instead of reading the existing per-agent
-  `max_symbol_allocation` config field — fix requested before merge, currently open.
-
-## Changes and Major Decisions
-
-- **Design decision — credential resolution order (PR #65):** The broker now resolves
-  Alpaca credentials vault-first, with a `.env`/header fallback only when
-  `APP_ENV=development`; a connected-but-undecryptable account fails loudly (500) instead
-  of silently falling back. Reason: enforce encryption on the live trading path without
-  breaking the shared local dev/demo flow. Impact: production/staging can no longer trade
-  using plaintext fallback credentials.
-- **Technical/approach change — market data fetch strategy (PR #86):** Switched from one
-  batched multi-symbol Alpaca request to one request per symbol, pinned to
-  `feed=DataFeed.IEX`, with a relaxed minimum-bar-count check. Reason: the team's free-tier
-  Alpaca keys return 0 bars for every symbol under the previous batched/strict-tier
-  assumptions. Impact: more outbound requests per call to `/market-data/bars` (higher
-  latency, more rate-limit exposure) — accepted as necessary given the account tier.
-- **Process note — risk policy (#29 / PR #87):** The maximum-allocation policy was found
-  during review to enforce a flat 10% ceiling rather than the existing per-agent
-  `max_symbol_allocation` config field. Being corrected before merge so per-agent limits
-  configured below 10% are actually honored.
-
 
 ## Team Activities
 
