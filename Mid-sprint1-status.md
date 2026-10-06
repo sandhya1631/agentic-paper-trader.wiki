@@ -7,10 +7,12 @@ Frontend Scaffold, #7 Backend/DB/Auth, #8 DevOps & AI Config, #9 Market Data Ing
 #10 Alpaca Broker Integration), including wiring the broker to the encrypted credential
 vault and verifying the local LLM end-to-end against a live model.
 
-Status is Amber rather than Green because: (1) two PRs under review today surfaced real
+Status is Amber rather than Green because: 
+(1) two PRs under review today surfaced real
 correctness gaps — a hardcoded risk limit that ignores existing per-agent configuration
 (#87), and undocumented behavior changes in market-data fetching that needed direct
-clarification before they could be trusted (#86); (2) the sprint's primary deliverable —
+clarification before they could be trusted (#86)
+(2) the sprint's primary deliverable —
 core risk policies and agentic reasoning — is only partially started. Neither issue is
 blocking today, but both carry schedule risk against the Oct 13 Sprint 1 deadline if not
 tracked to closure.
