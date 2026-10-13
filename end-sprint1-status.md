@@ -17,9 +17,9 @@ Good progress this week: data validation, risk policies, and the first agent cyc
 | Local LLM (Ollama) Integration | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Decision-Proposal Schema & Tool Validation | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Agent Context & Orchestration Loop | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Manual Cycle Triggering (no-overlap) | ✅ | ✅ | ✅ | ✅ | 🟡 PR open (#93) |
+| Manual Cycle Triggering (no-overlap) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Core Risk Policies (P-001–P-012 logic) | ✅ | ✅ | ✅ | ✅ | ⬜ not wired into agent cycle |
-| Market-Hours Enforcement | ✅ | ✅ | ✅ | ✅ | 🟡 PR open (#92) |
+| Market-Hours Enforcement | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cash/Reserve Enforcement | 🟡 logic exists in #89 | ✅ | ⬜ real-data wiring not started | ⬜ | ⬜ |
 | Human Approval Workflow | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | Dashboard & Observability | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
