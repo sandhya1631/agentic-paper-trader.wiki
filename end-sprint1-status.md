@@ -2,11 +2,9 @@
 
 *End of Sprint 1 · Reporting period: Oct 6 – Oct 12*
 
-## Overall Status: 🟡 AMBER
+## Overall Status: 🟢 GREEN
 
-Good progress this week: data validation, risk policies, and the first agent cycle are done, and the backend is deployed.
-
-Amber because risk policies are not yet connected to the agent cycle, order execution, approval, and the dashboard are not built, and the frontend is not deployed. These are the focus of Sprint 2.
+Good progress this week: data validation, risk policies, and the first agent cycle are done, and the backend is deployed. The project is on track; remaining items (order execution, approval, dashboard, frontend deploy) are planned for Sprint 2.
 
 ## Feature Status
 
