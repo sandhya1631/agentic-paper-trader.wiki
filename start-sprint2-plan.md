@@ -10,7 +10,7 @@ In Sprint 1 we got the agent to the point where it can look at the market and pr
 
 ## Objectives
 
-We've grouped this sprint's eleven items into five themes.
+We've grouped this sprint's fifteen items into five themes.
 
 ### Order Execution (#62, #63)
 **Goal:** Give the agent a real way to place and track orders. We will build the broker gateway so that only a fully approved order can be submitted, its fields are validated first, and both our client order ID and Alpaca's order ID are stored. We will also confirm and restore order status so a timeout or retry can't quietly create a duplicate order.
@@ -28,9 +28,9 @@ We've grouped this sprint's eleven items into five themes.
 **Goal:** Keep a person in control of what executes. We will route safe proposals into a Pending Approval state that shows the details, the policies applied, and an expiration time, and we will let an operator approve or reject them. Approvals record who acted and when, proposals can't be edited, expired approvals can't execute, and the final policy checks run again before anything is submitted.
 **Why it matters:** This is the deliberate gate between a safe proposal and execution, and the re-check on approval is the last line of the **Execution & Safety layer**.
 
-### Engineering Housekeeping (#94)
-**Goal:** Centralize scattered module-level constants (for example cycle statuses, retry/watchlist settings, and the policy version) into one shared config file.
-**Why it matters:** As safety rules multiply, having one place for the knobs keeps the system auditable and reduces the chance of inconsistent limits. Raised during review of PR #93.
+### Engineering Housekeeping (#94, #96, #97, #98, #99)
+**Goal:** Pay down the engineering debt that makes safe code harder to trust. We will centralize scattered module-level constants (for example cycle statuses, retry/watchlist settings, and the policy version) into one shared config file (#94). We will also harden how we test and check our code: add test-coverage measurement for both backend and frontend (#96), widen our Python linting in CI so it covers every backend package instead of just a slice (#97), run the frontend linter in CI (#98), and add Python type checking plus pre-commit hooks so problems are caught before they reach CI (#99).
+**Why it matters:** As the safety rules multiply, the tooling around them has to keep up. One place for the knobs keeps limits consistent and auditable, and stronger linting, typing, and coverage give us confidence that the guardrail and execution code actually does what we think. These items came out of review of PR #93 and the Sprint 1 testing-surface review.
 
 ## Owners
 
@@ -47,7 +47,13 @@ We've grouped this sprint's eleven items into five themes.
 | #76 | 3.3.1 Request approval for safe proposals | sandhya1631, ssonare |
 | #77 | 3.3.2 Approve or reject a proposal | dhruvpatel0003, sandhya1631 |
 | #94 | Centralize scattered module-level constants | ssonare |
+| #96 | Add test coverage measurement (backend + frontend) | jared |
+| #97 | Expand Ruff lint scope in CI to all backend packages | jared |
+| #98 | Run ESLint in CI (frontend-ci job) | jared |
+| #99 | Add Python type checking (mypy) and pre-commit hooks | jared |
 
 ## Out of scope / planned later
 
 The live dashboard and broader observability work is a later sprint (Sprint 3). Sprint 2 stays focused on safe execution, scheduling, and human approval so that by the time we visualize the agent's activity, there's a safe and trustworthy execution path to show.
+
+Expanding our integration-test coverage beyond the single live-service test — and deciding how those tests run in CI (#100) — is also planned for Sprint 3, alongside the dashboard work.
