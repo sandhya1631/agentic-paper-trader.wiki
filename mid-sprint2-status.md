@@ -35,7 +35,7 @@ This week the agent moved closer to acting on its own decisions. It can now plac
 | **Samruddhi** | Merged the order gateway, order-status recovery, cash-reserve check, and overlap prevention. Reviewed the scheduler PR. | Centralize constants; next stories. |
 | **Dhruv** | Merged versioned system prompts. Opened the scheduler PR (schedules, approvals, kill switch). | Fix review feedback on the scheduler; cleanup branch. |
 | **Sandhya** | Merged the market-hours check and the paper-only guard. Put the frontend live on Vercel. Opened the daily-limit helpers PR. | Connect daily limits to the agent cycle; approval stories. |
-| **Jared** | Delivered the CI quality-tooling suite as four reviewed, tested, and merged PRs: test-coverage measurement (backend pytest-cov + frontend Vitest), Ruff lint expanded to all backend packages, ESLint enforced in the frontend CI job, and mypy + pre-commit hooks. Merged all four into main in sequence with CI green at each step. Continued requirements/issue organization in the GitHub wiki. | Agree and document a baseline coverage threshold; begin tightening the mypy baseline (remove the module exemptions as they're annotated); backfill tests on lightly-covered paths. |
+| **Jared** | Merged four CI quality-tooling PRs: test coverage, expanded Ruff lint, ESLint in CI, and mypy + pre-commit hooks. Organized issues in the GitHub wiki. | Agree and document a baseline coverage threshold; begin tightening the mypy baseline (remove the module exemptions as they're annotated); backfill tests on lightly-covered paths. |
 
 ## Team Activities
 
