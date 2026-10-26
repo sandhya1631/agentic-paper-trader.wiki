@@ -11,7 +11,7 @@ For this semester, the scope is narrowed to a single-broker MVP built around the
 - Enforce hardcoded risk guardrails (cash checks, max position limits) before any trade executes
 - Execute approved trades against the Alpaca paper sandbox
 - Log every decision, rationale, and trade to a PostgreSQL audit trail
-- Display live portfolio performance and agent reasoning on a React web dashboard
+- Display live portfolio performance and agent reasoning on a Next.js + Tailwind web dashboard
 
 ## Roles
 - Project Lead: Sandhya

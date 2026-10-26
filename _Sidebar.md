@@ -30,7 +30,7 @@
 
 ##### Sprint 1
 * [Sprint 1 Objectives](../wiki/start-sprint1-plan)
-* [Mid Sprint 1 status](../wiki/mid-sprint1-status)
+* [Mid Sprint 1 status](../wiki/Mid-sprint1-status)
 * [End Sprint 1 status](../wiki/end-sprint1-status)
 
 #### Sprint 2

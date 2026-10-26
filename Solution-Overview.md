@@ -10,16 +10,18 @@ the agent itself decides and acts, within hardcoded limits that no LLM output ca
 **Type of application:** A containerized, multi-service web application consisting of:
 - A background **agent service** (Python) that polls market data on a fixed schedule,
   asks an LLM to reason over it, and validates/executes any resulting trade decision
-- A **web dashboard** (React) that lets a human operator observe — but not directly
-  control — what the agent is doing and why
+- A **web dashboard** (Next.js + Tailwind) that lets a human operator observe the agent's
+  activity and exercise control — trigger a cycle on demand, approve or reject a proposed
+  trade, and activate an emergency kill switch
 - A **PostgreSQL database** that stores a full audit trail of every decision, whether
   it was approved or rejected, and the market context behind it
 
-**Hosting:** All services run as containers orchestrated with Docker Compose. This keeps
-the agent loop, the API/backend, the dashboard, and the database reproducible across every
-team member's machine and, later, a single deployable unit for demo/grading purposes. We
-are not targeting a distributed cloud deployment this semester — a single-host Compose
-setup is sufficient for an MVP and keeps operational complexity low.
+**Hosting:** All services run as containers orchestrated with Docker Compose, keeping the
+agent loop, the API/backend, the dashboard, and the database reproducible across every team
+member's machine and as a single deployable unit for demos. The project is also deployed to
+the cloud — backend on **Render**, frontend on **Vercel**, database on **Supabase** — with a
+CI/CD workflow building and pushing container images to GHCR. A full distributed/multi-region
+deployment is out of scope for this semester.
 
 **Types of users:**
 - **The Aspiring Retail Investor** — wants systematic, emotion-free trading without
@@ -29,8 +31,11 @@ setup is sufficient for an MVP and keeps operational complexity low.
 - **The Risk-Conscious Trader** — needs hardcoded guardrails that a human (or an LLM)
   cannot override in the moment
 
-All three interact with the system the same way: they configure a strategy, then observe
-the agent's autonomous behavior through the dashboard. No user places trades manually.
+All three interact with the system the same way: they configure a strategy and observe the
+agent's behavior through the dashboard. Depending on the agent's approval mode, an operator
+may also approve or reject each proposed trade before it executes (or let it run fully
+autonomously), and can trigger a cycle or hit the kill switch. No user hand-places trades —
+execution always flows through the deterministic safety layer.
 
 ## Why this architecture
 
@@ -43,9 +48,10 @@ chose a **three-layer separation of concerns** specifically to contain that risk
 2. **Reasoning Layer** — the LLM only reasons over already-computed, trusted context and
    emits a structured tool call (`place_order`, `hold`). It cannot execute anything directly.
 3. **Execution & Safety Layer** — deterministic code re-validates every LLM-proposed action
-   against hardcoded rules (max 10% capital exposure, trading-hours checks) before it ever
-   reaches the Alpaca API. A structurally valid order is still rejected if it violates a
-   safety rule.
+   against hardcoded rules (a configurable max per-symbol allocation, cash-reserve and
+   trading-hours checks, daily loss/order limits, duplicate-order and kill-switch checks)
+   before it ever reaches the Alpaca API. A structurally valid order is still rejected if it
+   violates a safety rule.
 
 **Alternatives we considered and rejected:**
 - *Let the LLM call the broker API directly* — rejected, because a single hallucinated
@@ -54,9 +60,12 @@ chose a **three-layer separation of concerns** specifically to contain that risk
 - *A fully rules-based system with no LLM at all* — rejected, because it removes the
   natural-language reasoning and multi-factor synthesis (news, indicators, context) that
   is the actual subject of this project; it would just be a traditional trading bot.
-- *Human-in-the-loop approval for every trade* — rejected for the MVP scope, since the
-  goal is autonomous operation; instead we substitute human review with deterministic,
-  code-level review, which is faster and removes emotional bias entirely.
+- *Human-in-the-loop approval* — **adopted as a configurable mode, not rejected.** Each
+  agent has an approval mode (OBSERVE_ONLY / REQUIRED / AUTO); the default is REQUIRED, so a
+  policy-approved proposal parks in a Pending Approval state for an operator to approve or
+  reject — with a final policy re-check at execution — before any order is sent. Fully
+  autonomous (AUTO) operation is also supported. Deterministic, code-level review runs in
+  every mode and cannot be overridden; human approval is layered on top of it, not instead of it.
 
 This separation means the system's safety properties don't depend on the LLM behaving
 well — they hold even if the LLM is wrong, inconsistent, or adversarially prompted.
