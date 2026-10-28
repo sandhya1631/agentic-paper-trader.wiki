@@ -35,7 +35,7 @@ This sprint we turned the agent from something that only suggests a trade into s
 | **Samruddhi** | Finished order-ID safety, Celery/Redis scheduling, and constants cleanup. Opened a market-data fix and approval tests (in review). | Cycle history endpoint; decision timeline. |
 | **Dhruv** | Finished scheduled cycles (approvals, kill switch) and backend documentation. | Save policy results for every cycle; illegal-order test suite. |
 | **Sandhya** | Finished daily-limit checks, invalid-LLM handling (no guessed trades), and policy results on pending approvals. | Approvals screen; dashboard summary; trigger and kill-switch controls. |
-| **Jared** | Finished four CI quality tools: test coverage, Ruff, ESLint, and mypy with pre-commit. | Agree a baseline coverage threshold, backfill tests, and support the illegal-order suite (#78). |
+| **Jared** | Finished four CI quality tools: test coverage, Ruff, ESLint, and mypy with pre-commit. | Updated Sprint 2 status; wrote the Sprint 3 plan; reconciled and corrected the wiki/backlog. |
 
 ## Team Activities
 
