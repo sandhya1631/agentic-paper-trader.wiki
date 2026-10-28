@@ -8,6 +8,10 @@ All 16 Sprint 2 stories are done. The agent now runs end to end in the backend: 
 
 Sprint 3 focuses on the user-facing parts: dashboard, approvals screen, decision timeline, and the end-to-end demo.
 
+## High Level Overview
+
+This sprint we turned the agent from something that only suggests a trade into something that can safely place one. Our safety checks now run on every decision, so a proposed trade is tested against all of our rules before it can ever reach the broker. We built the part that actually sends an approved order, and if a request times out the system checks whether the order already went through instead of sending it again, which prevents duplicates. The agent now runs itself on a timer during market hours, and bad output from the model stops the run instead of guessing a trade. We added an emergency stop that halts all trading instantly, limits on how much can be lost and how many orders can run in a day, and a review step where a person can approve or reject a trade before it is sent. We also cleaned up the code, strengthened our automated checks, and put the website online. By the end of the sprint the whole trading process works from start to finish behind the scenes. Next sprint we build the screens that let a person see and control it.
+
 ## Feature Status
 
 | Feature | Started | Design | Dev Complete | Tested | Integrated |
@@ -18,7 +22,7 @@ Sprint 3 focuses on the user-facing parts: dashboard, approvals screen, decision
 | Risk Policies, Daily Limits & Kill Switch | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Order Submission & Status Recovery | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Scheduled Cycles (Celery + Redis) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Human Approval Workflow (backend) | ✅ | ✅ | ✅ | 🟡 partial | ✅ |
+| Human Approval Workflow (backend) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cloud Deployment (Render / Vercel) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | CI Quality Tools (coverage, lint, type checks) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Approvals Screen (frontend) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -31,7 +35,7 @@ Sprint 3 focuses on the user-facing parts: dashboard, approvals screen, decision
 | **Samruddhi** | Finished order-ID safety, Celery/Redis scheduling, and constants cleanup. Opened a market-data fix and approval tests (in review). | Cycle history endpoint; decision timeline. |
 | **Dhruv** | Finished scheduled cycles (approvals, kill switch) and backend documentation. | Save policy results for every cycle; illegal-order test suite. |
 | **Sandhya** | Finished daily-limit checks, invalid-LLM handling (no guessed trades), and policy results on pending approvals. | Approvals screen; dashboard summary; trigger and kill-switch controls. |
-| **Jared** | Finished four CI quality tools: test coverage, Ruff, ESLint, and mypy with pre-commit. |
+| **Jared** | Finished four CI quality tools: test coverage, Ruff, ESLint, and mypy with pre-commit. | Agree a baseline coverage threshold, backfill tests, and support the illegal-order suite (#78). |
 
 ## Team Activities
 
