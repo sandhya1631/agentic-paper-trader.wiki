@@ -4,7 +4,7 @@
 
 ## Overall Status: 🟢 GREEN
 
-All 16 Sprint 2 stories are done. The agent now runs end to end in the backend: scheduled cycles, risk checks, daily limits, human approval, and order submission with recovery. Two small PRs are still in review (a market-data fix and extra approval tests).
+All 18 Sprint 2 stories are done — including two backend foundations pulled into this sprint: the paginated cycle-list API (#119) and per-cycle policy persistence (#121). The agent now runs end to end in the backend: scheduled cycles, risk checks, daily limits, human approval, and order submission with recovery. A few small PRs are still in review (a market-data fix and extra approval tests).
 
 Sprint 3 focuses on the user-facing parts: dashboard, approvals screen, decision timeline, and the end-to-end demo.
 
@@ -25,6 +25,7 @@ This sprint we turned the agent from something that only suggests a trade into s
 | Human Approval Workflow (backend) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cloud Deployment (Render / Vercel) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | CI Quality Tools (coverage, lint, type checks) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Cycle-List API & Per-Cycle Policy Persistence (#119, #121) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Approvals Screen (frontend) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | Dashboard & Decision Timeline | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 
@@ -35,7 +36,7 @@ This sprint we turned the agent from something that only suggests a trade into s
 | **Samruddhi** | Finished order-ID safety, Celery/Redis scheduling, and constants cleanup. Opened a market-data fix and approval tests (in review). | Cycle history endpoint; decision timeline. |
 | **Dhruv** | Finished scheduled cycles (approvals, kill switch) and backend documentation. | Save policy results for every cycle; illegal-order test suite. |
 | **Sandhya** | Finished daily-limit checks, invalid-LLM handling (no guessed trades), and policy results on pending approvals. | Approvals screen; dashboard summary; trigger and kill-switch controls. |
-| **Jared** | Finished four CI quality tools: test coverage, Ruff, ESLint, and mypy with pre-commit. | Updated Sprint 2 status; wrote the Sprint 3 plan; reconciled and corrected the wiki/backlog. |
+| **Jared** | Finished four CI quality tools: test coverage, Ruff, ESLint, and mypy with pre-commit. | Built the paginated cycle-list endpoint and per-cycle policy persistence, with full tests. |
 
 ## Team Activities
 
