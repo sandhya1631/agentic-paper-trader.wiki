@@ -2,6 +2,8 @@
 
 *Mid Sprint 3 · Reporting period: Oct 27 – Nov 3*
 
+> **Update (Nov 3, evening), added after this report was written:** The market-data freshness fix (#151) has been merged, so trades are no longer blocked by old prices. Also merged: full-watchlist evaluation (#153), so the agent now decides on every stock in its watchlist instead of mostly AAPL, and the account-snapshot work (#150). Two follow-up stories were added: a Claude LLM provider (#154) and hardening of the watchlist sweep (#156). Sprint 3 milestone: 15 of 19 issues are closed. Still open: agent configuration (#141, #138), #154 and #156.
+
 ## Overall Status: 🟢 GREEN
 
 11 of our 13 Sprint 3 stories are done. The app is now usable from the browser: a person can sign in, see the account, positions and market charts, run the agent, approve or reject trades with the safety checks shown, and review every decision. What's left is letting users choose their own stocks and approval mode (agent configuration), and one known data issue: the market-data feed is returning old prices, so the "fresh data" safety rule denies trades. The fix is identified (ask for the newest data first) and is our top priority.

@@ -17,19 +17,19 @@ flowchart LR
 
     Alpaca["Alpaca<br/>[External Software System]<br/>Provides market data, account information<br/>and paper-trading operations"]
 
-    LLM["Cloud LLM Provider<br/>[External Software System]<br/>Evaluates bounded market context<br/>and returns a structured DecisionProposal"]
+    LLM["LLM Provider<br/>[External Software System]<br/>Local Ollama model (default) or OpenAI.<br/>Evaluates bounded market context<br/>and returns a structured DecisionProposal"]
 
-    GitHubActions["GitHub Actions<br/>[External Supporting System]<br/>Runs linting, automated tests,<br/>security checks and container builds"]
+    GitHubActions["GitHub Actions<br/>[External Supporting System]<br/>Runs linting, type checks,<br/>automated tests and container builds"]
 
     Operator -->|"Configures agents, triggers cycles,<br/>reviews results and activates kill switch"| APT
 
     Auditor -->|"Reviews snapshots, decisions,<br/>policy evidence and order history"| APT
 
-    APT -->|"Requests market clock, bars,<br/>quotes, balances and positions"| Alpaca
+    APT -->|"Requests market clock, bars,<br/>balances, positions and orders"| Alpaca
 
     Alpaca -->|"Returns market data,<br/>account state and order status"| APT
 
-    APT -->|"Submits policy-approved<br/>paper orders only"| Alpaca
+    APT -->|"Submits paper orders<br/>(agent orders only after policy approval)"| Alpaca
 
     APT -->|"Sends bounded AgentContext<br/>without broker credentials"| LLM
 
@@ -56,7 +56,7 @@ flowchart LR
 | Auditor | Person | Reviews decision history, policy evidence, orders and audit records |
 | Agentic Paper Trader | Software System | Produces trade proposals, applies risk policies and coordinates approved paper orders |
 | Alpaca | External Software System | Provides live market data, account information and paper-trading operations |
-| Cloud LLM Provider | External Software System | Returns a structured `BUY`, `SELL`, or `HOLD` proposal |
+| LLM Provider (Ollama by default, or OpenAI) | External Software System | Returns a structured `BUY`, `SELL`, or `HOLD` proposal |
 | GitHub Actions | External Supporting System | Runs automated validation for software changes |
 
 ### Relationship and Color Legend
@@ -72,7 +72,7 @@ flowchart LR
 
 The Agentic Paper Trader is treated as one complete software system at C4 Level 1. Its internal applications and data stores are shown separately in the C4 Level 2 Container Diagram.
 
-The LLM cannot submit orders directly. It only returns a structured proposal to the Agentic Paper Trader. The system applies deterministic risk policies before sending any order to the Alpaca Paper Trading API.
+The LLM cannot submit orders directly. It only returns a structured proposal to the Agentic Paper Trader. The system applies deterministic risk policies before sending any agent order to the Alpaca Paper Trading API. (An operator's clearly labeled manual order ticket is a separate human override: the kill switch still blocks it, but it does not run the risk policies.)
 
 ## 2. C4 Level 2: Container Diagram
 
@@ -85,37 +85,36 @@ flowchart LR
     subgraph APT["Agentic Paper Trader - System Boundary"]
         Web["Web Application<br/>[Next.js Container]<br/>Dashboard, settings, approvals,<br/>audit timeline and controls"]
 
-        API["API Application<br/>[FastAPI Container]<br/>Authentication, Fast / REST API,<br/>configuration and live updates"]
+        API["API Application<br/>[FastAPI Container]<br/>Authentication, REST API,<br/>manual cycles and approvals"]
 
         Worker["Agent Worker<br/>Runs market analysis, agent reasoning<br/>and execution cycles"]
 
-        Scheduler["Scheduler<br/>Requests an agent cycle<br/>every 15 minutes"]
+        Scheduler["Scheduler<br/>[APScheduler, inside the API process]<br/>Requests each agent's cycle on its<br/>interval (default 15 minutes)"]
 
         DB[("PostgreSQL<br/>[Database Container]<br/>Users, configuration, snapshots,<br/>decisions, policies, orders and audit")]
 
-        Redis[("Redis<br/>[Data Store Container]<br/>Task queue, distributed locks<br/>and short-lived cache")]
+        Redis[("Redis<br/>[Data Store Container]<br/>Celery task queue and<br/>scheduler de-dup keys")]
     end
 
     Alpaca["Alpaca<br/>[External System]<br/>Market Data API and<br/>Paper Trading API"]
 
-    LLM["Cloud LLM Provider<br/>[External System]<br/>Returns a structured<br/>DecisionProposal"]
+    LLM["LLM Provider<br/>[External System]<br/>Ollama on the host (default) or OpenAI.<br/>Returns a structured DecisionProposal"]
 
     Operator -->|"Uses through HTTPS"| Web
     Auditor -->|"Reviews audit information through HTTPS"| Web
 
-    Web -->|"REST API and WebSocket"| API
+    Web -->|"REST API (polled for live updates)"| API
 
-    API -->|"Creates manual cycle task"| Redis
-    Scheduler -->|"Creates scheduled cycle task"| Redis
+    API -->|"Manual cycles, approvals<br/>and account views"| Alpaca
+    API -->|"Manual cycles"| LLM
+    Scheduler -->|"Queues scheduled cycle task<br/>(once per interval)"| Redis
     Redis -->|"Delivers cycle task"| Worker
 
     API -->|"Reads and writes configuration"| DB
     API -->|"Reads portfolio and audit data"| DB
     Worker -->|"Stores snapshots, decisions and audit events"| DB
 
-    Worker -->|"Acquires distributed cycle lock"| Redis
-
-    Worker -->|"Requests bars, quotes and account state"| Alpaca
+    Worker -->|"Requests bars, clock and account state"| Alpaca
     Alpaca -->|"Returns market and account information"| Worker
 
     Worker -->|"Submits approved paper orders only"| Alpaca
@@ -142,13 +141,13 @@ flowchart LR
 | Container | Technology | Responsibility |
 |---|---|---|
 | Web Application | Next.js 15.x | Dashboard, settings, approvals, controls and audit timeline |
-| API Application | FastAPI 0.115.x | Authentication, authorization, configuration and API communication |
+| API Application | FastAPI 0.115.x | Authentication, authorization, configuration, manual cycles, approvals and the in-process scheduler |
 | Agent Worker | Celery 5.4.x | Market analysis, LLM proposals, policy validation and broker coordination |
-| Scheduler | Celery Beat 5.4.x | Starts autonomous cycles every 15 minutes |
+| Scheduler | APScheduler 3.x (inside the API process) | Queues each agent's scheduled cycles (default every 15 minutes) |
 | PostgreSQL | PostgreSQL 16.x | Authoritative application and audit database |
-| Redis | Redis 7.x | Celery queue and distributed locks |
+| Redis | Redis 7.x | Celery queue and scheduler de-dup keys |
 | Alpaca | External API | Market data and paper-broker operations |
-| Cloud LLM | External API | Structured decision proposals |
+| LLM Provider | Ollama on the host (default) or OpenAI API | Structured decision proposals |
 
 ---
 
@@ -163,7 +162,7 @@ flowchart LR
 
         Orchestrator["Agent Orchestrator<br/>[Component]<br/>Coordinates the complete<br/>decision-cycle state machine"]
 
-        MarketService["Market Service<br/>[Component]<br/>Retrieves bars, quotes,<br/>account state and positions"]
+        MarketService["Market Service<br/>[Component]<br/>Retrieves bars, clock,<br/>account state, positions and orders"]
 
         IndicatorService["Indicator Service<br/>[Component]<br/>Calculates RSI-14<br/>and SMA-20/50"]
 
@@ -171,32 +170,32 @@ flowchart LR
 
         LLMAdapter["LLM Adapter<br/>[Component]<br/>Calls the configured model and<br/>validates structured output"]
 
-        PolicyEngine["Policy Engine<br/>[Component]<br/>Evaluates deterministic<br/>risk policies P-001 to P-015"]
+        PolicyEngine["Policy Engine<br/>[Component]<br/>Evaluates deterministic<br/>risk policies P-001 to P-012"]
 
         ApprovalService["Approval Service<br/>[Component]<br/>Manages optional operator<br/>approval and expiration"]
 
-        BrokerGateway["Broker Gateway<br/>[Component]<br/>Submits, reconciles and cancels<br/>Alpaca paper orders"]
+        BrokerGateway["Broker Gateway<br/>[Component]<br/>Submits and reconciles<br/>Alpaca paper orders"]
 
-        Repository["Repositories and Outbox<br/>[Component]<br/>Transactional persistence<br/>and reliable event publication"]
+        Repository["Repositories<br/>[Component]<br/>Transactional persistence of cycles,<br/>decisions, orders and audit events"]
     end
 
     Database[("PostgreSQL<br/>Authoritative Database")]
 
     Alpaca["Alpaca APIs<br/>Market Data and Paper Trading"]
 
-    LLM["Cloud LLM Provider<br/>Structured-output API"]
+    LLM["LLM Provider<br/>Ollama (default) or OpenAI"]
 
     Dashboard -->|"Authenticated API request"| ControlAPI
     ControlAPI -->|"Trigger, configure or approve"| Orchestrator
 
     Orchestrator -->|"Request authoritative state"| MarketService
 
-    MarketService -->|"Request bars, quotes, clock and account"| Alpaca
+    MarketService -->|"Request bars, clock, account,<br/>positions and orders"| Alpaca
     Alpaca -->|"Return market and account data"| MarketService
 
     MarketService -->|"Validated completed bars"| IndicatorService
     IndicatorService -->|"RSI and SMA values"| ContextBuilder
-    MarketService -->|"Account, positions and open orders"| ContextBuilder
+    MarketService -->|"Live account, positions<br/>and open orders"| PolicyEngine
 
     ContextBuilder -->|"Versioned AgentContext"| LLMAdapter
 
@@ -207,10 +206,11 @@ flowchart LR
 
     Orchestrator -->|"Proposal and authoritative state"| PolicyEngine
 
-    PolicyEngine -->|"Allowed proposal"| ApprovalService
+    Orchestrator -->|"BUY/SELL in REQUIRED mode,<br/>with a policy preview"| ApprovalService
+    PolicyEngine -->|"ALLOW: ApprovedOrder<br/>(AUTO, or after approval)"| BrokerGateway
     PolicyEngine -->|"Denied proposal and policy evidence"| Repository
 
-    ApprovalService -->|"ApprovedOrder"| BrokerGateway
+    ApprovalService -->|"Approved: binding<br/>policy re-check"| PolicyEngine
     ApprovalService -->|"Rejected or expired decision"| Repository
 
     BrokerGateway -->|"Approved paper order only"| Alpaca
@@ -247,11 +247,13 @@ Every executable proposal must pass through:
 1. Schema validation
 2. Agent Orchestrator
 3. Deterministic Policy Engine
-4. Optional human approval
+4. Human approval in REQUIRED mode (the default), followed by a binding policy re-check
 5. Final kill-switch and account-state validation
 6. Broker Gateway
 
-Only an `ApprovedOrder` can reach Alpaca Paper Trading.
+Only an `ApprovedOrder` can reach Alpaca Paper Trading from the agent path. The one exception is an operator's clearly labeled manual order ticket, a human override that the kill switch still blocks but that skips the risk policies.
+
+The LLM's context carries market data and indicators only (its account fields are placeholders). The Policy Engine evaluates the real account state.
 
 ---
 
@@ -264,11 +266,9 @@ flowchart LR
     subgraph DockerHost["Docker Compose Host / Course VM"]
         Frontend["Frontend Container<br/>Next.js 15.x<br/>Port 3000"]
 
-        API["API Container<br/>FastAPI 0.115.x<br/>Port 8000"]
+        API["API Container<br/>FastAPI 0.115.x + APScheduler<br/>Port 8000"]
 
         Worker["Worker Container<br/>Celery 5.4.x<br/>Agent decision cycles"]
-
-        Beat["Scheduler Container<br/>Celery Beat 5.4.x<br/>15-minute triggers"]
 
         Postgres[("PostgreSQL Container<br/>PostgreSQL 16.x<br/>Persistent volume")]
 
@@ -277,15 +277,15 @@ flowchart LR
 
     Alpaca["Alpaca Cloud<br/>Market Data API and<br/>Paper Trading API"]
 
-    ModelProvider["Cloud LLM Provider<br/>Structured-output HTTPS API"]
+    ModelProvider["LLM Provider<br/>Ollama on the host (default)<br/>or OpenAI HTTPS API"]
 
-    GitHubActions["GitHub Actions<br/>Linting, tests,<br/>security checks and builds"]
+    GitHubActions["GitHub Actions<br/>Linting, type checks,<br/>tests and builds"]
 
     Browser -->|"HTTPS"| Frontend
-    Frontend -->|"REST API and WebSocket"| API
+    Frontend -->|"REST API"| API
 
-    API -->|"Publish manual task"| Redis
-    Beat -->|"Publish scheduled task"| Redis
+    API -->|"Publish scheduled task<br/>(in-process APScheduler)"| Redis
+    API -->|"HTTPS manual cycles,<br/>approvals and account views"| Alpaca
     Redis -->|"Deliver cycle task"| Worker
 
     API -->|"Async SQL"| Postgres
@@ -310,7 +310,7 @@ flowchart LR
 
     class Browser client
     class Frontend,API application
-    class Worker,Beat worker
+    class Worker worker
     class Postgres,Redis datastore
     class Alpaca,ModelProvider external
     class GitHubActions cicd
@@ -324,6 +324,8 @@ flowchart LR
 - Redis is temporary infrastructure and is not the authoritative record.
 - External communication uses HTTPS.
 - Alpaca credentials are available only to trusted backend components.
+- Ollama runs on the Docker host (containers reach it via `host.docker.internal`), not as a Compose service.
+- The cloud deployment runs the frontend on Vercel, the backend on Render and the database on Supabase. CD pushes Docker images to GHCR.
 - Kubernetes and real-money infrastructure are outside the MVP scope.
 
 ---
@@ -337,30 +339,48 @@ sequenceDiagram
     participant Agent as Agent Layer
     participant LLM
     participant Policy
+    participant Operator
     participant Broker as Paper Broker
 
-    Scheduler->>Agent: Start cycle
-    Agent->>LLM: Send structured context
-    LLM-->>Agent: Return action proposal
-    Agent->>Policy: Validate proposal
-    Policy-->>Agent: Allow or deny
+    Scheduler->>Agent: Start tick (skipped if the market is closed or the kill switch is on)
 
-    alt Proposal allowed
-        Agent->>Broker: Submit paper order
-        Broker-->>Agent: Return order result
-    else Proposal denied
-        Agent->>Agent: Record rejection
+    loop Each symbol in the agent's watchlist
+        Agent->>LLM: Send structured context for the symbol
+        LLM-->>Agent: Return BUY, SELL or HOLD proposal
+
+        alt HOLD, or OBSERVE_ONLY mode
+            Agent->>Agent: Record the decision (nothing is submitted)
+        else AUTO mode
+            Agent->>Policy: Evaluate all policies
+            Policy-->>Agent: ALLOW or DENY
+            opt ALLOW
+                Agent->>Broker: Submit paper order
+                Broker-->>Agent: Return order result
+            end
+        else REQUIRED mode (default)
+            Agent->>Policy: Preview policies (non-binding)
+            Agent->>Operator: Park proposal for approval
+            Operator-->>Agent: Approve or reject
+            opt Approved
+                Agent->>Policy: Binding re-check on fresh account state
+                Policy-->>Agent: ALLOW or DENY
+                opt ALLOW
+                    Agent->>Broker: Submit paper order
+                    Broker-->>Agent: Return order result
+                end
+            end
+        end
     end
 
-    Agent-->>Scheduler: Publish cycle result
+    Agent-->>Scheduler: Publish tick result
 ```
 
 ### Sequence Summary
 
-1. The Scheduler starts a trading cycle.
-2. The Agent sends structured market context to the LLM.
-3. The LLM returns a `BUY`, `SELL`, or `HOLD` proposal.
-4. The Policy layer validates the proposal.
-5. An allowed proposal is submitted to the Paper Broker.
-6. A denied proposal is rejected without contacting the broker.
-7. The Agent publishes the final cycle result.
+1. The Scheduler starts a tick. The tick is skipped if the market is closed or the kill switch is on.
+2. For each symbol in the agent's watchlist, the Agent sends structured market context to the LLM.
+3. The LLM returns a `BUY`, `SELL`, or `HOLD` proposal for that symbol.
+4. A HOLD, or any proposal in OBSERVE_ONLY mode, is recorded and nothing is submitted.
+5. In AUTO mode the Policy layer evaluates the proposal, and only an allowed proposal is submitted to the Paper Broker.
+6. In REQUIRED mode (the default) the proposal is parked with a non-binding policy preview. If an operator approves it, the policies are re-checked against fresh account state before anything is submitted.
+7. A denied or rejected proposal is recorded without contacting the broker, and the Agent publishes the tick result.

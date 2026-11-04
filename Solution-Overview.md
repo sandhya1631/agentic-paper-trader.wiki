@@ -31,11 +31,14 @@ deployment is out of scope for this semester.
 - **The Risk-Conscious Trader** — needs hardcoded guardrails that a human (or an LLM)
   cannot override in the moment
 
-All three interact with the system the same way: they configure a strategy and observe the
-agent's behavior through the dashboard. Depending on the agent's approval mode, an operator
+All three interact with the system the same way: they set up and schedule the agent and observe
+its behavior through the dashboard (editable watchlist and approval-mode settings are planned in
+#141/#138). Depending on the agent's approval mode, an operator
 may also approve or reject each proposed trade before it executes (or let it run fully
-autonomously), and can trigger a cycle or hit the kill switch. No user hand-places trades —
-execution always flows through the deterministic safety layer.
+autonomously), and can trigger a cycle or hit the kill switch. Every trade the agent proposes
+flows through the deterministic safety layer. The one exception to that layer is a clearly
+labeled manual order ticket for operators (used for demos): it is a human override that the kill
+switch still blocks, but it does not run the risk policies.
 
 ## Why this architecture
 
@@ -46,7 +49,8 @@ chose a **three-layer separation of concerns** specifically to contain that risk
 1. **Context Layer** — deterministic, code-only. Computes exact indicators (RSI, SMA) from
    real price data using Python math libraries. The LLM never does this math itself.
 2. **Reasoning Layer** — the LLM only reasons over already-computed, trusted context and
-   emits a structured tool call (`place_order`, `hold`). It cannot execute anything directly.
+   emits one structured JSON decision (BUY, SELL or HOLD, with a quantity and its reasoning).
+   It cannot execute anything directly.
 3. **Execution & Safety Layer** — deterministic code re-validates every LLM-proposed action
    against hardcoded rules (a configurable max per-symbol allocation, cash-reserve and
    trading-hours checks, daily loss/order limits, duplicate-order and kill-switch checks)
@@ -61,9 +65,10 @@ chose a **three-layer separation of concerns** specifically to contain that risk
   natural-language reasoning and multi-factor synthesis (news, indicators, context) that
   is the actual subject of this project; it would just be a traditional trading bot.
 - *Human-in-the-loop approval* — **adopted as a configurable mode, not rejected.** Each
-  agent has an approval mode (OBSERVE_ONLY / REQUIRED / AUTO); the default is REQUIRED, so a
-  policy-approved proposal parks in a Pending Approval state for an operator to approve or
-  reject — with a final policy re-check at execution — before any order is sent. Fully
+  agent has an approval mode (OBSERVE_ONLY / REQUIRED / AUTO); the default is REQUIRED, so every
+  BUY/SELL proposal parks in a Pending Approval state, shown with a non-binding preview of the
+  policy results, for an operator to approve or reject. On approval the policies are evaluated
+  again against fresh account state, and only an allowed order is sent. Fully
   autonomous (AUTO) operation is also supported. Deterministic, code-level review runs in
   every mode and cannot be overridden; human approval is layered on top of it, not instead of it.
 

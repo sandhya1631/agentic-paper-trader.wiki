@@ -3,6 +3,7 @@
 Prototype screenshots of the Agentic Paper Trader web dashboard (Next.js + Tailwind
 frontend against the FastAPI backend). These capture the current look-and-feel of the
 operator-facing screens and are for internal design reference; they are not final.
+The **Market** (price/indicator charts) and **Approvals** screens are not captured here yet.
 
 > Images are hosted as GitHub user-attachments and render inline when this file is viewed
 > on GitHub.

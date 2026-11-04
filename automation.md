@@ -9,29 +9,32 @@ semester; they are expected to evolve as we learn more.
 The core of this product is autonomous decision-making, so automation isn't a side
 feature — it's the point:
 
-- **Scheduled agent execution** — **Celery Beat** triggers the full pipeline (Context
-  Assembler → Math Engine → Reasoning Orchestrator → Risk & Execution Engine) automatically
-  every 15 minutes during US market hours; a **Celery worker** backed by **Redis** runs the
-  cycle tasks. No human kicks off a scheduled cycle (though an operator can trigger one on
+- **Scheduled agent execution** — **APScheduler** (running inside the API process) triggers
+  the full pipeline (Context Assembler → Math Engine → Reasoning Orchestrator → Risk &
+  Execution Engine) automatically on each agent's schedule (every 15 minutes by default)
+  during US market hours. The cycle is queued on **Redis**, and a **Celery worker** runs it,
+  evaluating each symbol in the agent's watchlist. No human kicks off a scheduled cycle (though an operator can trigger one on
   demand or halt all order dispatch with the kill switch).
 - **Deterministic indicator computation** — RSI-14 and SMA-20/50 are computed automatically
   from fetched price bars every cycle, with no manual recalculation.
 - **Automated safety enforcement** — every LLM-proposed decision is automatically checked
-  against hardcoded rules (max 10% capital exposure, trading-hours restriction) before
-  anything reaches Alpaca. This check runs unconditionally, with no manual override path.
+  against hardcoded rules (max 10% of equity per symbol, cash reserve, trading hours, data
+  freshness, daily loss/order limits, kill switch) before anything reaches Alpaca. The LLM has
+  no way around this check. The only path that skips the policies is the operator's clearly
+  labeled manual order ticket, a human override that the kill switch still blocks.
 - **Automated audit logging** — every decision (approved or blocked) is written to
   PostgreSQL automatically as part of the pipeline, with no manual logging step.
 
 ## 2. Automation of our development workflow
 
 - **Continuous Integration — GitHub Actions**
-  On every push and pull request, CI runs backend Ruff lint, mypy type-checking, and the
+  On every pull request to `main` and every push to `main`, CI runs backend Ruff lint, mypy type-checking, and the
   PyTest suite with coverage — plus the frontend ESLint, type-check, Vitest coverage and
   production build — including targeted tests for the safety-guardrail logic (the highest-risk
   code in the system). This gives fast feedback before code merges to main.
 - **Containerized builds — Docker Compose**
-  All services (frontend, backend/API, Celery worker, PostgreSQL, Redis, Ollama) are defined
-  in a single `docker-compose.yml`, so any team member — or a grader — can bring up the full
+  All services (frontend, backend/API, Celery worker, PostgreSQL, Redis) are defined in a
+  single `docker-compose.yml` (the Ollama model runs on the host), so any team member — or a grader — can bring up the full
   system with one command, without manually installing or configuring dependencies.
 - **Environment consistency**
   Environment variables (API keys, DB connection strings) are managed via a `.env` file

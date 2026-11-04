@@ -7,7 +7,7 @@ Our vision is a fully autonomous trading agent capable of ingesting live market 
 ### Project Scope 
 For this semester, the scope is narrowed to a single-broker MVP built around the Alpaca Paper Trading API. The system will:
 - Ingest live OHLCV market data and compute deterministic technical indicators (RSI, SMA)
-- Use an LLM to reason over that data and propose Buy/Sell/Hold decisions via structured function calling
+- Use an LLM to reason over that data and propose Buy/Sell/Hold decisions as structured, schema-validated JSON
 - Enforce hardcoded risk guardrails (cash checks, max position limits) before any trade executes
 - Execute approved trades against the Alpaca paper sandbox
 - Log every decision, rationale, and trade to a PostgreSQL audit trail
@@ -18,7 +18,7 @@ For this semester, the scope is narrowed to a single-broker MVP built around the
 - Project Manager: Sandhya
 - Architect / Tech lead: Dhruv
 - Developers: Samruddhi, Sandhya, Dhruv
-- DevOps / Automation:  Dhurv, Samruddhi
+- DevOps / Automation:  Dhruv, Samruddhi
 - Test Engineer: Jared 
 - UX Designer: Dhruv
 - Requirements Engineer: Jared 
@@ -36,8 +36,8 @@ For this semester, the scope is narrowed to a single-broker MVP built around the
 
 ## Assumptions 
 - The project will integrate with a single paper trading platform (Alpaca) rather than multiple brokers
-- Live market data will be available throughout the semester via Alpaca/Polygon/yfinance at no significant cost
-- A cloud-hosted LLM will be used for reliable structured tool-calling and low latency
+- Live market data will be available throughout the semester via Alpaca/Polygon/yfinance at no significant cost *(in practice: Alpaca's market-data API, IEX feed)*
+- A cloud-hosted LLM will be used for reliable structured tool-calling and low latency *(in practice: the default is a local Ollama model, with OpenAI as the cloud option; a Claude provider is planned in #154)*
 - The agent will run on a scheduled polling cycle (e.g., every 5–15 minutes) rather than continuous real-time streaming
 - Success will be measured by functionality delivered (working agent loop, guardrails, dashboard, audit trail) rather than trading profitability
 - All trades will run against a simulated paper account — no real funds are involved

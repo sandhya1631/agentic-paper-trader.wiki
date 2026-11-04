@@ -7,16 +7,16 @@
 **FastAPI / REST API** — asynchronous, with **Pydantic** models for typed request/response and broker-data validation.
 
 ## Broker Integration
-**alpaca-py** — stable REST API wrapper for account balances, order execution, and paper-sandbox endpoints. Market bars are pulled from the **Alpaca Data API** (5-minute OHLCV for the watchlist, e.g. AAPL, NVDA, SPY).
+**Alpaca Paper Trading API** — a lightweight async **httpx** client (`app/broker/alpaca.py`) handles account balances, positions, orders and the market clock, and only accepts the paper endpoint. **alpaca-py**'s historical-data client pulls market bars from the **Alpaca Data API** (IEX feed, newest 5-minute OHLCV bars for each symbol in the agent's watchlist; default AAPL, NVDA, SPY).
 
 ## Market Data + Math
 **Pandas** — computes deterministic technical indicators in pure Python/Pandas (14-period RSI via Wilder's smoothing, 20- and 50-period SMA). Values are reproducible and auditable across runs (rounded floats, no NaNs). *(No `pandas-ta` dependency — the math is implemented directly in `app/market_data/indicators.py`.)*
 
 ## Agent / LLM Layer
-**Abstracted LLM client factory** — a unified interface supporting a cloud provider (**OpenAI**) and a **local Ollama** model, switchable via the `LLM_PROVIDER` environment variable without changing orchestration code. The LLM only emits structured JSON tool calls (`place_order`, `hold`); it never executes trades directly.
+**Abstracted LLM client factory** — a unified interface supporting a cloud provider (**OpenAI**) and a **local Ollama** model, switchable via the `LLM_PROVIDER` environment variable without changing orchestration code. The default is Ollama (`llama3.1`, running on the host); OpenAI uses `gpt-4o-mini`; a Claude provider is planned (#154). The LLM returns a single JSON `DecisionProposal` (symbol, BUY/SELL/HOLD, quantity, reasoning) that is schema-validated, with one repair attempt; it never executes trades directly.
 
 ## Job Scheduling
-**Celery + Celery Beat / Redis** — Celery Beat triggers discrete agent decision cycles every **15 minutes** during US market hours (guarded by a market-clock `is_open` check); Redis backs the task queue.
+**APScheduler + Celery / Redis** — **APScheduler**, running inside the API process, fires each agent's schedule (a configurable interval, **15 minutes** by default) and queues the cycle on **Redis** with a per-interval de-duplication key. A **Celery worker** runs it, skipping the tick when the market is closed (Alpaca clock `is_open`) or the kill switch is on, and evaluates each symbol in the agent's watchlist. There is no Celery Beat.
 
 ## Database
 **PostgreSQL / SQLAlchemy (async)** — relational storage for trades, account equity history, LLM reasoning logs, and audit trails.
@@ -25,13 +25,13 @@
 **JWT auth + encrypted credential vault** — bcrypt-hashed passwords with signed **JWT** tokens gating protected routes; Alpaca API keys stored with symmetric encryption (**Fernet**) and decrypted only at runtime for broker calls.
 
 ## Frontend
-**Next.js 15 + Tailwind CSS** — interactive dashboard showing real-time portfolio value, positions, live agent reasoning feeds, and operator controls (Trigger Now / Kill Switch). A centralized API client injects the JWT bearer token and handles 401s globally. *(A charting library — e.g. **Recharts** — is planned for the equity/performance views but is not yet installed; the data-bound dashboard screens are in progress in Sprint 3.)*
+**Next.js 15 + Tailwind CSS** — interactive dashboard showing real-time portfolio value, positions, live agent reasoning feeds, and operator controls (Trigger Now / Kill Switch), an approvals screen and the decision timeline. A centralized API client injects the JWT bearer token and handles 401s globally. Price and indicator charts use **Recharts**. Screens refresh by polling the REST API (there is no WebSocket).
 
 ## Testing
 **PyTest** — automated test suite with emphasis on the deterministic safety guardrails (oversized-order, low-cash, and closed-market cases must fail at the guardrail layer).
 
 ## DevOps
-**Docker & Docker Compose** — multi-container setup (frontend, backend/API, Celery worker, PostgreSQL, Redis, Ollama) ensuring identical dev and evaluation environments via `docker compose up --build`.
+**Docker & Docker Compose** — multi-container setup (frontend, backend/API, Celery worker, PostgreSQL, Redis; Ollama runs on the host and containers reach it via `host.docker.internal`) ensuring identical dev and evaluation environments via `docker compose up --build`.
 
 ## CI / CD
-**GitHub Actions** — on every pull request, CI runs backend **Ruff** lint, **mypy** type-checking, and **PyTest** with coverage, plus the frontend **ESLint**, type-check, **Vitest** coverage and production **build** — enforcing a passing suite before merge. A separate **CD** workflow builds and pushes backend and frontend Docker images to **GHCR** on merge to `main`, and **pre-commit** hooks run the same lint/type checks locally. Cloud deployment runs on **Render** (backend) and **Vercel** (frontend), with the database on **Supabase**.
+**GitHub Actions** — on every pull request to `main`, CI runs backend **Ruff** lint, **mypy** type-checking, and **PyTest** with coverage, plus the frontend **ESLint**, type-check, **Vitest** coverage and production **build** — enforcing a passing suite before merge. A separate **CD** workflow builds and pushes backend and frontend Docker images to **GHCR** on merge to `main`, and **pre-commit** hooks run the same lint/type checks locally. Cloud deployment runs on **Render** (backend) and **Vercel** (frontend), with the database on **Supabase**.
