@@ -2,12 +2,12 @@
 
 > Each epic, feature, and story links to its tracking issue on GitHub.
 > Board: https://github.com/users/sandhya1631/projects/2
-> **Last reconciled: 2026-11-03** against origin/main @ `1ae215e` and the live issue tree
+> **Last reconciled: 2026-11-09** against origin/main @ `00d5ca9` and the live issue tree
 > (open + closed). This replaces the earlier wiki version, whose issue numbering had drifted.
 
 **Status legend:** [Done] = closed / merged · [Sprint 3] = open in the current sprint · [Sprint 4] = planned
 
-**Delivery snapshot (stories + chores + bugs):** 63 done · 4 open in Sprint 3 · 5 in Sprint 4.
+**Delivery snapshot (stories + chores + bugs):** 71 done · 10 open in Sprint 3 · 6 in Sprint 4.
 Epics #2-#5 and their feature issues stay **open as containers** until their child stories close.
 
 ---
@@ -41,13 +41,14 @@ Epics #2-#5 and their feature issues stay **open as containers** until their chi
 - [Done] **US-0.2.3 - Initial DB Schema & Pydantic Models** ([#54](https://github.com/sandhya1631/agentic-paper-trader/issues/54)) - Core ORM models + schemas.
 - [Done] **US-0.2.5 - User Authentication & Authorization** ([#18](https://github.com/sandhya1631/agentic-paper-trader/issues/18)) - bcrypt hashing; `POST /auth/login` → signed JWT; protected routes blocked.
 - [Done] **US-0.2.6 - Encrypted Alpaca Credential Vault** ([#19](https://github.com/sandhya1631/agentic-paper-trader/issues/19)) - Fernet-encrypted credentials; runtime decryption for broker calls.
+- [Done] **Forgot / reset password flow** ([#166](https://github.com/sandhya1631/agentic-paper-trader/issues/166)) - Single-use reset tokens that expire after 30 minutes, stored only as SHA-256 hashes; the reset link is logged in place of an email. *(Sprint 3; no milestone)*
 
 ### [Feature 0.3: DevOps, CI/CD & AI Config](https://github.com/sandhya1631/agentic-paper-trader/issues/8) - [Done]
 - [Done] **US-0.3.1 - Docker Compose Environment** ([#35](https://github.com/sandhya1631/agentic-paper-trader/issues/35)) - Multi-service stack (now 5 services: postgres, redis, backend, celery-worker, frontend; Ollama runs on the host).
 - [Done] **US-0.3.2 - Local Environment Variables** ([#55](https://github.com/sandhya1631/agentic-paper-trader/issues/55)) - `.env` configuration.
 - [Done] **US-0.3.3 - Install & Verify Local LLM** ([#56](https://github.com/sandhya1631/agentic-paper-trader/issues/56)) - Ollama local provider verified.
 - [Done] **US-0.3.4 - Basic LLM Functionalities** ([#21](https://github.com/sandhya1631/agentic-paper-trader/issues/21)) - Abstracted LLM client factory (OpenAI ↔ Ollama via `LLM_PROVIDER`).
-- [Sprint 3] **Add an Anthropic (Claude) LLM provider client** ([#154](https://github.com/sandhya1631/agentic-paper-trader/issues/154)) - Follow-up to #21: Claude as a third `LLM_PROVIDER` option. *(Sprint 3)*
+- [Done] **Add a Claude LLM provider and bring the OpenAI client to parity** ([#154](https://github.com/sandhya1631/agentic-paper-trader/issues/154)) - Claude as a third `LLM_PROVIDER` option; OpenAI and Claude use structured output and sanitized errors. *(Sprint 3)*
 - [Done] **US-0.3.5 - GitHub Actions CI/CD** ([#20](https://github.com/sandhya1631/agentic-paper-trader/issues/20)) - Ruff + PyTest on PRs. *(Later hardened - see Engineering Housekeeping.)*
 
 ---
@@ -65,6 +66,7 @@ Epics #2-#5 and their feature issues stay **open as containers** until their chi
 - [Done] **US-1.2.1 - Account & Portfolio Polling** ([#24](https://github.com/sandhya1631/agentic-paper-trader/issues/24)) - Cash, buying power, positions into typed models.
 - [Done] **US-1.2.2 - Order Placement & Confirmation** ([#25](https://github.com/sandhya1631/agentic-paper-trader/issues/25)) - Dispatch market/limit orders; return broker order id + status.
 - [Done] **US-1.2.3 - Retrieve Positions & Open Orders** ([#60](https://github.com/sandhya1631/agentic-paper-trader/issues/60)) - Positions/open-orders retrieval + parsing.
+- [Sprint 3] **Bug: one notional order blocks the agent's account context and policy evaluation** ([#177](https://github.com/sandhya1631/agentic-paper-trader/issues/177)) *(Sprint 3)*
 
 ### [Feature 1.3: Paper Order Execution](https://github.com/sandhya1631/agentic-paper-trader/issues/61) - [Done]
 - [Done] **US-1.3.1 - Submit an Approved Paper Order** ([#62](https://github.com/sandhya1631/agentic-paper-trader/issues/62)) - Broker gateway accepts only a fully-approved order; stores client + broker order IDs. *(Sprint 2)*
@@ -77,6 +79,7 @@ Epics #2-#5 and their feature issues stay **open as containers** until their chi
 ### [Feature 2.1: Agent Context & Prompt Construction](https://github.com/sandhya1631/agentic-paper-trader/issues/64) - [Done]
 - [Done] **US-2.1.1 - Build the Structured Agent Context** ([#66](https://github.com/sandhya1631/agentic-paper-trader/issues/66)) - Trusted, code-built context snapshot for the LLM. *(Sprint 1)*
 - [Done] **US-2.1.2 - Versioned System Prompt Architecture** ([#67](https://github.com/sandhya1631/agentic-paper-trader/issues/67)) - Versioned prompt; permits only BUY/SELL/HOLD; requires evidence; HOLD on uncertainty. *(Sprint 2)*
+- [Done] **Feed the real account, positions, open orders and market status into the agent context** ([#172](https://github.com/sandhya1631/agentic-paper-trader/issues/172)) - The LLM sees the live paper account instead of placeholder numbers, and must HOLD when it can't be read (prompt revision 1.2.0). *(Sprint 3)*
 
 ### [Feature 2.2: Structured LLM Output](https://github.com/sandhya1631/agentic-paper-trader/issues/11) - [Done]
 - [Done] **US-2.2.1 - Define the Decision-Proposal Schema** ([#26](https://github.com/sandhya1631/agentic-paper-trader/issues/26)) - Strict schema; malformed JSON fails validation, never reaches the broker. *(Sprint 1)*
@@ -90,7 +93,10 @@ Epics #2-#5 and their feature issues stay **open as containers** until their chi
 - [Done] **Backend: `GET /agent/cycles` list endpoint** ([#119](https://github.com/sandhya1631/agentic-paper-trader/issues/119)) - *New.* Paginated, user-scoped cycle list feeding the dashboard, timeline, and audit views. *(Sprint 3; completes #69.)*
 - [Done] **Backend: Evaluate & persist a policy decision per cycle** ([#121](https://github.com/sandhya1631/agentic-paper-trader/issues/121)) - *New.* Every cycle records a queryable policy result (or `NOT_EVALUATED`), not just AUTO/approved ones. *(Sprint 3; unblocks #81/#82.)*
 - [Done] **Evaluate the full watchlist each cycle (multi-symbol decisions)** ([#153](https://github.com/sandhya1631/agentic-paper-trader/issues/153)) - Each scheduled tick runs one cycle per watchlist symbol, and proposals may name any watchlist ticker (previously AAPL-anchored). *(Sprint 3)*
-- [Sprint 3] **Harden the watchlist sweep** ([#156](https://github.com/sandhya1631/agentic-paper-trader/issues/156)) - Serialize agent cycles and decide portfolio-wide vs per-symbol exposure limits. *(Sprint 3)*
+- [Done] **Harden the watchlist sweep** ([#156](https://github.com/sandhya1631/agentic-paper-trader/issues/156)) - A per-agent Postgres advisory lock serializes manual and scheduled cycles; the exposure cap stays per symbol (P-007), now documented. *(Sprint 3)*
+- [Sprint 3] **Run the watchlist sweep's overlap check before its broker reads** ([#178](https://github.com/sandhya1631/agentic-paper-trader/issues/178)) *(Sprint 3)*
+- [Sprint 3] **Confirm the cycle lock survives long sweeps on the deployed database** ([#180](https://github.com/sandhya1631/agentic-paper-trader/issues/180)) *(Sprint 3)*
+- [Sprint 4] **Bug: report LLM unavailability as 503 instead of 404/500 on manual cycles** ([#160](https://github.com/sandhya1631/agentic-paper-trader/issues/160)) *(Sprint 4)*
 
 ---
 
@@ -107,6 +113,11 @@ Epics #2-#5 and their feature issues stay **open as containers** until their chi
 - [Done] **US-3.2.2 - Prevent Duplicate & Conflicting Orders** ([#73](https://github.com/sandhya1631/agentic-paper-trader/issues/73)) - Deterministic client_order_id + open-order conflict (P-010). *(Sprint 2)*
 - [Done] **US-3.2.3 - Enforce Daily Loss & Order Limits** ([#74](https://github.com/sandhya1631/agentic-paper-trader/issues/74)) - Daily-loss (P-011) + max-orders/day (P-012), wired into the cycle. *(Sprint 2)*
 - [Sprint 4] **Security: Cryptographically verify `policy_token` in the gateway** ([#123](https://github.com/sandhya1631/agentic-paper-trader/issues/123)) - *New.* Gateway re-verifies the HMAC token before any POST (hardening deferred from #77). *(Sprint 4)*
+- [Sprint 3] **Bug: the signed policy_token is stored in snapshots and approvals and returned by the API** ([#175](https://github.com/sandhya1631/agentic-paper-trader/issues/175)) *(Sprint 3)*
+- [Sprint 3] **Bug: cycle triggers and schedule controls don't check the user's role** ([#176](https://github.com/sandhya1631/agentic-paper-trader/issues/176)) *(Sprint 3)*
+- [Sprint 3] **Bug: manual override orders bypass the audit trail** ([#162](https://github.com/sandhya1631/agentic-paper-trader/issues/162)) *(Sprint 3)*
+- [Sprint 4] **Bug: the manual order route checks credentials before the kill switch** ([#161](https://github.com/sandhya1631/agentic-paper-trader/issues/161)) *(Sprint 4)*
+- [Done] **Kill-switch audit history in Settings (admin)** ([#169](https://github.com/sandhya1631/agentic-paper-trader/issues/169)) - GLOBAL halts and per-user scheduler pauses, newest first. *(Sprint 3; shipped in PR #170)*
 
 ### [Feature 3.3: Human Approval](https://github.com/sandhya1631/agentic-paper-trader/issues/75)
 - [Done] **US-3.3.1 - Request Approval for Safe Proposals** ([#76](https://github.com/sandhya1631/agentic-paper-trader/issues/76)) - Safe proposals enter Pending Approval with details, policies, expiry. *(Sprint 2)*
@@ -122,12 +133,16 @@ Epics #2-#5 and their feature issues stay **open as containers** until their chi
 - [Done] **US-4.1.1 - Display Account Summary, Positions & Open Orders** ([#79](https://github.com/sandhya1631/agentic-paper-trader/issues/79)) - Equity, buying power, daily P/L, agent state, cycle history. *(Sprint 3; replaces/consolidates the duplicate [#32](https://github.com/sandhya1631/agentic-paper-trader/issues/32) [Done] "Real-Time Portfolio & Positions UI".)*
 - [Done] **US-4.1.3 - Manual Trigger & Kill Switch (UI)** ([#34](https://github.com/sandhya1631/agentic-paper-trader/issues/34)) - "Trigger Now" button + emergency "Kill Switch" control (backend already exists). *(Sprint 3)*
 - [Done] **Backend: Account-summary snapshot persistence & role-based auth enforcement** ([#150](https://github.com/sandhya1631/agentic-paper-trader/issues/150)) *(Sprint 3)*
-- [Sprint 3] **US-4.1.4 - Edit Agent Watchlist per User (UI)** ([#138](https://github.com/sandhya1631/agentic-paper-trader/issues/138)) *(Sprint 3)*
-- [Sprint 3] **US-4.1.5 - Dynamic Agent Configuration (API + Settings)** ([#141](https://github.com/sandhya1631/agentic-paper-trader/issues/141)) - Watchlist, approval mode, cadence. *(Sprint 3)*
+- [Done] **US-4.1.4 - Edit Agent Watchlist per User (UI)** ([#138](https://github.com/sandhya1631/agentic-paper-trader/issues/138)) - Add or remove symbols in Settings (up to 20). *(Sprint 3)*
+- [Done] **US-4.1.5 - Dynamic Agent Configuration (API + Settings)** ([#141](https://github.com/sandhya1631/agentic-paper-trader/issues/141)) - Watchlist and approval mode via `GET/PATCH /agent/config` (OPERATOR+, logged to `audit_events`); the cadence is still set when the schedule is started. *(Sprint 3)*
+- [Sprint 3] **Bug: a stopped schedule can't be restarted or re-intervalled from Settings** ([#163](https://github.com/sandhya1631/agentic-paper-trader/issues/163)) *(Sprint 3)*
+- [Sprint 3] **Refresh Dashboard and Positions data in place instead of blanking the page** ([#164](https://github.com/sandhya1631/agentic-paper-trader/issues/164)) *(Sprint 3)*
+- [Sprint 3] **Bug: the agent-config card loads with unsaved changes for a non-normalized watchlist** ([#179](https://github.com/sandhya1631/agentic-paper-trader/issues/179)) *(Sprint 3)*
 
 ### [Feature 4.2: Decision & Audit Views](https://github.com/sandhya1631/agentic-paper-trader/issues/80)
 - [Done] **US-4.2.1 - Decision Timeline & Policy Evidence** ([#81](https://github.com/sandhya1631/agentic-paper-trader/issues/81)) - Timeline of cycles; each policy shows PASS/FAIL/Not-Applicable with evidence. *(Sprint 3; replaces/consolidates the duplicate [#33](https://github.com/sandhya1631/agentic-paper-trader/issues/33) [Done] "Agent Reasoning & Audit Trail UI".)*
-- [Sprint 4] **US-4.2.2 - Search & Filter Audit History** ([#82](https://github.com/sandhya1631/agentic-paper-trader/issues/82)) - Filter by date, action, status, policy. *(Sprint 4; needs an audit query surface - see #121.)*
+- [Done] **US-4.2.2 - Search & Filter Audit History** ([#82](https://github.com/sandhya1631/agentic-paper-trader/issues/82)) - Filter the timeline by date, action, status and policy decision. *(Sprint 4 milestone, delivered early in PR #171.)*
+- [Sprint 3] **US-4.2.3 - Market page follows the user's watchlist** ([#165](https://github.com/sandhya1631/agentic-paper-trader/issues/165)) - Instead of hard-coded symbols. *(Sprint 3)*
 - [Done] **Market-Data Visualization** ([#142](https://github.com/sandhya1631/agentic-paper-trader/issues/142)) - Price/indicator charts, symbol detail and a data-freshness indicator. *(Sprint 3; issue title reuses US number 4.2.2.)*
 
 ### [Feature 4.3: Final Integration & Acceptance](https://github.com/sandhya1631/agentic-paper-trader/issues/83)
@@ -159,8 +174,8 @@ Not part of the epic/feature story tree, but tracked on the board.
 - **Sprint 0** [Done] - Project setup: scaffolds, auth, DB, DevOps, market data, broker basics.
 - **Sprint 1** [Done] - Agent reasoning foundations: context, decision schema, manual trigger, core risk policies (allocation/cash/market-hours), data validation, positions/orders.
 - **Sprint 2** [Done] - Safe execution: broker gateway, scheduled cycles (Celery/Redis), paper-endpoint enforcement, duplicate/limit guards, versioned prompt, LLM-output repair, approval backend, engineering housekeeping.
-- **Sprint 3** [Sprint 3] (due 2026-11-10) - *Finish the baseline; the app functions end-to-end:* cycle list/persistence (#69, #119, #121), dashboard (#79) + timeline (#81) + operator controls (#34) + approvals UI (#120), kill-switch completion (#72), illegal-order suite (#78), end-to-end workflow (#84). All of these are done, along with market charts (#142), live-operation views (#143), the constants endpoint (#139), account snapshots (#150), the stale-data fix (#151) and full-watchlist evaluation (#153). Still open: agent configuration (#141, #138), a Claude provider (#154) and sweep hardening (#156).
-- **Sprint 4** [Sprint 4] (due 2026-11-24) - *Refine, optimize, improve:* audit search/filter (#82), integration tests & CI (#100), Alembic migrations (#122), gateway token verification (#123), final testing & documentation (#85).
+- **Sprint 3** [Sprint 3] (due 2026-11-10) - *Finish the baseline; the app functions end-to-end:* cycle list/persistence (#69, #119, #121), dashboard (#79) + timeline (#81) + operator controls (#34) + approvals UI (#120), kill-switch completion (#72), illegal-order suite (#78), end-to-end workflow (#84). All of these are done, along with market charts (#142), live-operation views (#143), the constants endpoint (#139), account snapshots (#150), the stale-data fix (#151) and full-watchlist evaluation (#153). Since then agent configuration (#141, #138), the Claude provider (#154), sweep hardening (#156), the live account context (#172), forgot/reset password (#166) and kill-switch history (#169) are done too. Still open: #162, #163, #164, #165 and the 2026-11-09 review follow-ups (#175-#180).
+- **Sprint 4** [Sprint 4] (due 2026-11-24) - *Refine, optimize, improve:* audit search/filter (#82, delivered early), integration tests & CI (#100), Alembic migrations (#122), gateway token verification (#123), final testing & documentation (#85), LLM-error status codes (#160) and the kill-switch-first manual order route (#161).
 
 > Numbering note: the original wiki page used early planning IDs that have since drifted.
 > Notable reconciliations - #32 → #79 and #33 → #81 (duplicates consolidated); the Sprint-3

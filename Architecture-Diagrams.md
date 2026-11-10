@@ -17,7 +17,7 @@ flowchart LR
 
     Alpaca["Alpaca<br/>[External Software System]<br/>Provides market data, account information<br/>and paper-trading operations"]
 
-    LLM["LLM Provider<br/>[External Software System]<br/>Local Ollama model (default) or OpenAI.<br/>Evaluates bounded market context<br/>and returns a structured DecisionProposal"]
+    LLM["LLM Provider<br/>[External Software System]<br/>Local Ollama model (default),<br/>OpenAI or Anthropic Claude.<br/>Evaluates bounded market context<br/>and returns a structured DecisionProposal"]
 
     GitHubActions["GitHub Actions<br/>[External Supporting System]<br/>Runs linting, type checks,<br/>automated tests and container builds"]
 
@@ -56,7 +56,7 @@ flowchart LR
 | Auditor | Person | Reviews decision history, policy evidence, orders and audit records |
 | Agentic Paper Trader | Software System | Produces trade proposals, applies risk policies and coordinates approved paper orders |
 | Alpaca | External Software System | Provides live market data, account information and paper-trading operations |
-| LLM Provider (Ollama by default, or OpenAI) | External Software System | Returns a structured `BUY`, `SELL`, or `HOLD` proposal |
+| LLM Provider (Ollama by default, OpenAI or Claude) | External Software System | Returns a structured `BUY`, `SELL`, or `HOLD` proposal |
 | GitHub Actions | External Supporting System | Runs automated validation for software changes |
 
 ### Relationship and Color Legend
@@ -98,7 +98,7 @@ flowchart LR
 
     Alpaca["Alpaca<br/>[External System]<br/>Market Data API and<br/>Paper Trading API"]
 
-    LLM["LLM Provider<br/>[External System]<br/>Ollama on the host (default) or OpenAI.<br/>Returns a structured DecisionProposal"]
+    LLM["LLM Provider<br/>[External System]<br/>Ollama on the host (default),<br/>OpenAI or Claude.<br/>Returns a structured DecisionProposal"]
 
     Operator -->|"Uses through HTTPS"| Web
     Auditor -->|"Reviews audit information through HTTPS"| Web
@@ -144,10 +144,10 @@ flowchart LR
 | API Application | FastAPI 0.115.x | Authentication, authorization, configuration, manual cycles, approvals and the in-process scheduler |
 | Agent Worker | Celery 5.4.x | Market analysis, LLM proposals, policy validation and broker coordination |
 | Scheduler | APScheduler 3.x (inside the API process) | Queues each agent's scheduled cycles (default every 15 minutes) |
-| PostgreSQL | PostgreSQL 16.x | Authoritative application and audit database |
+| PostgreSQL | PostgreSQL 16.x | Authoritative application and audit database; also holds each agent's cycle lock (a Postgres advisory lock) |
 | Redis | Redis 7.x | Celery queue and scheduler de-dup keys |
 | Alpaca | External API | Market data and paper-broker operations |
-| LLM Provider | Ollama on the host (default) or OpenAI API | Structured decision proposals |
+| LLM Provider | Ollama on the host (default), OpenAI API or Anthropic (Claude) API | Structured decision proposals |
 
 ---
 
@@ -183,7 +183,7 @@ flowchart LR
 
     Alpaca["Alpaca APIs<br/>Market Data and Paper Trading"]
 
-    LLM["LLM Provider<br/>Ollama (default) or OpenAI"]
+    LLM["LLM Provider<br/>Ollama (default), OpenAI or Claude"]
 
     Dashboard -->|"Authenticated API request"| ControlAPI
     ControlAPI -->|"Trigger, configure or approve"| Orchestrator
@@ -196,6 +196,7 @@ flowchart LR
     MarketService -->|"Validated completed bars"| IndicatorService
     IndicatorService -->|"RSI and SMA values"| ContextBuilder
     MarketService -->|"Live account, positions<br/>and open orders"| PolicyEngine
+    MarketService -->|"Live account, positions,<br/>open orders and clock"| ContextBuilder
 
     ContextBuilder -->|"Versioned AgentContext"| LLMAdapter
 
@@ -253,7 +254,7 @@ Every executable proposal must pass through:
 
 Only an `ApprovedOrder` can reach Alpaca Paper Trading from the agent path. The one exception is an operator's clearly labeled manual order ticket, a human override that the kill switch still blocks but that skips the risk policies.
 
-The LLM's context carries market data and indicators only (its account fields are placeholders). The Policy Engine evaluates the real account state.
+The LLM's context carries market data, indicators and the real paper account (cash, equity, positions, open orders and market status), read with the user's own keys but never containing them. If the account can't be read, the context marks it `UNAVAILABLE` and the prompt tells the model to HOLD. The Policy Engine re-reads the account itself before any order, so a wrong or stale context can never loosen a policy.
 
 ---
 
@@ -272,12 +273,12 @@ flowchart LR
 
         Postgres[("PostgreSQL Container<br/>PostgreSQL 16.x<br/>Persistent volume")]
 
-        Redis[("Redis Container<br/>Redis 7.x<br/>Queue and locks")]
+        Redis[("Redis Container<br/>Redis 7.x<br/>Queue and de-dup keys")]
     end
 
     Alpaca["Alpaca Cloud<br/>Market Data API and<br/>Paper Trading API"]
 
-    ModelProvider["LLM Provider<br/>Ollama on the host (default)<br/>or OpenAI HTTPS API"]
+    ModelProvider["LLM Provider<br/>Ollama on the host (default)<br/>or the OpenAI / Anthropic HTTPS APIs"]
 
     GitHubActions["GitHub Actions<br/>Linting, type checks,<br/>tests and builds"]
 
@@ -343,9 +344,11 @@ sequenceDiagram
     participant Broker as Paper Broker
 
     Scheduler->>Agent: Start tick (skipped if the market is closed or the kill switch is on)
+    Agent->>Agent: Take the agent's cycle lock (skip the tick if another cycle holds it)
+    Agent->>Broker: Read account, positions, open orders and clock (once per tick)
 
     loop Each symbol in the agent's watchlist
-        Agent->>LLM: Send structured context for the symbol
+        Agent->>LLM: Send market and account context for the symbol
         LLM-->>Agent: Return BUY, SELL or HOLD proposal
 
         alt HOLD, or OBSERVE_ONLY mode
@@ -378,9 +381,10 @@ sequenceDiagram
 ### Sequence Summary
 
 1. The Scheduler starts a tick. The tick is skipped if the market is closed or the kill switch is on.
-2. For each symbol in the agent's watchlist, the Agent sends structured market context to the LLM.
-3. The LLM returns a `BUY`, `SELL`, or `HOLD` proposal for that symbol.
-4. A HOLD, or any proposal in OBSERVE_ONLY mode, is recorded and nothing is submitted.
-5. In AUTO mode the Policy layer evaluates the proposal, and only an allowed proposal is submitted to the Paper Broker.
-6. In REQUIRED mode (the default) the proposal is parked with a non-binding policy preview. If an operator approves it, the policies are re-checked against fresh account state before anything is submitted.
-7. A denied or rejected proposal is recorded without contacting the broker, and the Agent publishes the tick result.
+2. The Agent takes the agent's cycle lock, so a manual cycle and a scheduled sweep for the same agent never run at once (if another cycle holds it, the tick is skipped). It then reads the paper account (cash, positions, open orders and market status) once for the whole tick.
+3. For each symbol in the agent's watchlist, the Agent sends structured market and account context to the LLM. If the account could not be read, the context says so and the prompt requires a HOLD.
+4. The LLM returns a `BUY`, `SELL`, or `HOLD` proposal for that symbol.
+5. A HOLD, or any proposal in OBSERVE_ONLY mode, is recorded and nothing is submitted.
+6. In AUTO mode the Policy layer evaluates the proposal, and only an allowed proposal is submitted to the Paper Broker.
+7. In REQUIRED mode (the default) the proposal is parked with a non-binding policy preview. If an operator approves it, the policies are re-checked against fresh account state before anything is submitted.
+8. A denied or rejected proposal is recorded without contacting the broker, and the Agent publishes the tick result.

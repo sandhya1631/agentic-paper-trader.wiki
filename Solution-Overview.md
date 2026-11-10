@@ -32,8 +32,8 @@ deployment is out of scope for this semester.
   cannot override in the moment
 
 All three interact with the system the same way: they set up and schedule the agent and observe
-its behavior through the dashboard (editable watchlist and approval-mode settings are planned in
-#141/#138). Depending on the agent's approval mode, an operator
+its behavior through the dashboard, where an operator can also edit the agent's watchlist and
+approval mode (#141/#138). Depending on the agent's approval mode, an operator
 may also approve or reject each proposed trade before it executes (or let it run fully
 autonomously), and can trigger a cycle or hit the kill switch. Every trade the agent proposes
 flows through the deterministic safety layer. The one exception to that layer is a clearly
@@ -47,7 +47,9 @@ can hallucinate numbers, miscalculate position sizing, or emit malformed instruc
 chose a **three-layer separation of concerns** specifically to contain that risk:
 
 1. **Context Layer** — deterministic, code-only. Computes exact indicators (RSI, SMA) from
-   real price data using Python math libraries. The LLM never does this math itself.
+   real price data using Python math libraries, and reads the real paper account (cash,
+   positions, open orders, market status). The LLM never does this math itself, and if the
+   account can't be read the context says so and the agent holds instead of guessing.
 2. **Reasoning Layer** — the LLM only reasons over already-computed, trusted context and
    emits one structured JSON decision (BUY, SELL or HOLD, with a quantity and its reasoning).
    It cannot execute anything directly.

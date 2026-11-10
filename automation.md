@@ -13,8 +13,9 @@ feature — it's the point:
   the full pipeline (Context Assembler → Math Engine → Reasoning Orchestrator → Risk &
   Execution Engine) automatically on each agent's schedule (every 15 minutes by default)
   during US market hours. The cycle is queued on **Redis**, and a **Celery worker** runs it,
-  evaluating each symbol in the agent's watchlist. No human kicks off a scheduled cycle (though an operator can trigger one on
-  demand or halt all order dispatch with the kill switch).
+  evaluating each symbol in the agent's watchlist; a Postgres advisory lock keeps one agent's
+  cycles from overlapping. No human kicks off a scheduled cycle (though an operator can trigger one on
+  demand, pause their own scheduler, or halt all order dispatch with the kill switch).
 - **Deterministic indicator computation** — RSI-14 and SMA-20/50 are computed automatically
   from fetched price bars every cycle, with no manual recalculation.
 - **Automated safety enforcement** — every LLM-proposed decision is automatically checked
@@ -23,7 +24,9 @@ feature — it's the point:
   no way around this check. The only path that skips the policies is the operator's clearly
   labeled manual order ticket, a human override that the kill switch still blocks.
 - **Automated audit logging** — every decision (approved or blocked) is written to
-  PostgreSQL automatically as part of the pipeline, with no manual logging step.
+  PostgreSQL automatically as part of the pipeline, with no manual logging step. Kill-switch
+  changes (global halts and per-user scheduler pauses) and agent-configuration changes are
+  logged the same way.
 
 ## 2. Automation of our development workflow
 

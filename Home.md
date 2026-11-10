@@ -37,7 +37,7 @@ For this semester, the scope is narrowed to a single-broker MVP built around the
 ## Assumptions 
 - The project will integrate with a single paper trading platform (Alpaca) rather than multiple brokers
 - Live market data will be available throughout the semester via Alpaca/Polygon/yfinance at no significant cost *(in practice: Alpaca's market-data API, IEX feed)*
-- A cloud-hosted LLM will be used for reliable structured tool-calling and low latency *(in practice: the default is a local Ollama model, with OpenAI as the cloud option; a Claude provider is planned in #154)*
+- A cloud-hosted LLM will be used for reliable structured tool-calling and low latency *(in practice: the default is a local Ollama model, with OpenAI and Anthropic Claude as the cloud options (#154))*
 - The agent will run on a scheduled polling cycle (e.g., every 5–15 minutes) rather than continuous real-time streaming
 - Success will be measured by functionality delivered (working agent loop, guardrails, dashboard, audit trail) rather than trading profitability
 - All trades will run against a simulated paper account — no real funds are involved
