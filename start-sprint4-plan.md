@@ -12,7 +12,7 @@ In Sprint 3 we made the application work end to end through the website: sign-in
 
 ## Objectives
 
-We've grouped this sprint's fourteen items into five themes.
+We've grouped this sprint's fifteen items into six themes.
 
 ### Production Readiness (#184, #185, #186, #180, #187)
 **Goal:** Make the deployed system able to trade unattended. Today scheduled cycles need a Celery worker and Redis, and the production backend runs on Render's free tier, which has neither and sleeps after 15 minutes without traffic.
@@ -44,6 +44,10 @@ We've grouped this sprint's fourteen items into five themes.
 
 **Why it matters:** #123 closes the last known way around the final execution gate. The others make failures in production clear and recoverable instead of confusing.
 
+### User-Owned AI Keys (#191)
+**Goal:** Let each user connect their own OpenAI or Claude key in Settings, the same way they connect their Alpaca paper keys: encrypted when stored, never shown again, and used only for their own agent's cycles. A user who hasn't connected a key keeps using the server's key, so nothing changes for them. Work starts after the readiness gate so it can't delay the trading run.
+**Why it matters:** Today one server key pays for every user's cycles, and only whoever administers Render can change it. Per-user keys keep each user's AI usage and cost separate. They also give the AI provider key the same protection our Alpaca credentials already have.
+
 ### Final Testing & Documentation (#100, #85)
 **Goal:** Leave the project ready for evaluation.
 - We will add an opt-in integration-test tier against real services, with a documented way to run it in CI (#100).
@@ -60,6 +64,7 @@ We've grouped this sprint's fourteen items into five themes.
 - **Scheduled cycles run inside the API process** (#184) instead of on a paid Render worker. A keep-alive ping during market hours stops the free instance from sleeping. Celery stays the default for local and Docker Compose runs.
 - **The trading run uses AUTO** approval, so trades execute without a person present. At least one proposal is handled in REQUIRED mode in production to show the human-approval path.
 - **Database migrations (#122) are time-boxed to week 1.** If they aren't merged by Friday, November 13, they move to *Known limitations*, so the production schema doesn't change during the trading run.
+- **Users without their own AI key fall back to the server's key** (#191). A new setting, `LLM_SERVER_KEY_FALLBACK`, is on by default. Turning it off makes production require each user's own key, with no code change.
 
 ## Owners
 
@@ -79,6 +84,7 @@ We've grouped this sprint's fourteen items into five themes.
 | #161 | Bug: Kill switch before credentials on manual orders | ssonare |
 | #160 | Bug: Report LLM unavailability as 503 | ssonare |
 | #122 | Chore: Alembic database migrations (time-boxed to week 1) | dhruvpatel0003 |
+| #191 | 0.2.7 Users connect their own OpenAI or Claude key | ssonare, jared |
 | #100 | Chore: Integration-test tier and CI strategy | jared |
 | #85 | 4.3.2 Complete final testing and documentation | dhruvpatel0003, jared, sandhya1631, ssonare |
 
@@ -92,7 +98,7 @@ The trading run depends on the production-readiness items, so they come first.
 | Fri Nov 13 | **Readiness gate.** The strategy is chosen (#188) and set (#189). Production runs scheduled cycles in `OBSERVE_ONLY` for a full session. The runbook's smoke check passes (#187). |
 | Mon Nov 16 | **The trading run starts** in AUTO (#190). Changes to the trading path merge only outside 9:30–16:00 ET, because every merge to `main` redeploys Render. |
 | Tue Nov 17 | Mid-sprint status. |
-| Nov 16–23 | Production trading run. #100 and #85 continue alongside it. |
+| Nov 16–23 | Production trading run. #191, #100 and #85 continue alongside it. #191 changes how every cycle gets its AI client, so it merges outside market hours, and the runbook's smoke check (#187) is run as soon as it deploys. |
 | Mon Nov 23 | Demo rehearsal on production; the Production Trading Results page is published. |
 | Tue Nov 24 | Final demo; end-sprint status. |
 
