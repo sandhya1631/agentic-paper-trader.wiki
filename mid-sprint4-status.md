@@ -32,7 +32,7 @@ This week the remaining backend features were connected to the website. An opera
 
 | Team Member | Last Week | This Week |
 |---|---|---|
-| **Samruddhi** | Built strategy selection in Settings and the timeline, the strategy replay screen, per-cycle token usage, the kill-switch-before-credentials fix, and the Cancel button for manual runs (in review). | TODO |
+| **Samruddhi** | Built strategy selection in Settings and the timeline, the strategy replay screen, per-cycle token usage, the kill-switch-before-credentials fix, and the Cancel button for manual runs (in review). | Fix LLM-unavailable status code (#160); pick up the production-strategy replay comparison (#188). |
 | **Dhruv** | Built manual cycle cancellation (backend) and reviewed the strategy and replay pull requests. | TODO |
 | **Sandhya** | Built in-process scheduling and the keep-alive (#184); reviewed the team's pull requests and the Sprint 4 plan to prioritise production readiness. | Production settings for #184; deployment runbook (#187); cycle-lock check (#180); start the trading run. |
 | **Jared** |  |  |
