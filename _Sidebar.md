@@ -19,6 +19,9 @@
 * [Testing Plans](../wiki/testing-plans)
 * [Testing Results](../wiki/testing-results)
 
+### Operations
+* [Deployment & Operations](../wiki/Deployment-&-Operations)
+
 ### Status
 
 ##### Sprint 0
