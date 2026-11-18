@@ -6,7 +6,7 @@
 
 Features are moving well, but the production trading run is behind schedule. This week we merged strategy selection, the strategy replay screen, per-cycle token usage, manual-cycle cancellation and a kill-switch fix. Today we also merged in-process scheduling (#184), so the deployed backend can run the agent on a schedule without a paid worker. We missed the readiness gate (Nov 13): orphaned-cycle recovery (#185), the AUTO snapshot fix (#186), the strategy decision (#188) and the runbook (#187) are still open, so the trading run planned for Nov 16 has not started. Our plan is to close these and start the run by Nov 18, which gives four trading days instead of five.
 
-**Update (Nov 17, evening):** four pull requests for remaining items are open and awaiting review; none is merged yet: #204 (recovering runs cut off by a restart, #185, and saving the full record of automatic runs, #186), #205 (an unavailable model returns a 503 and is recorded as `LLM_UNAVAILABLE`, #160), #207 (local-model timeout and keep-alive in Settings, #203) and #208 (deployment runbook, smoke-check script and opt-in integration tests, #187 and #100). Their automated checks pass. They were checked on a local test stack only, not on production. The Deployment & Operations wiki page is published. Still open: #180, #188, #190 and the production smoke check.
+**Update (Nov 18, early morning):** #204 (recovering runs cut off by a restart, #185, and saving the full record of automatic runs, #186) and #205 (an unavailable model returns a 503 and is recorded as `LLM_UNAVAILABLE`, #160) are merged and deployed; production's health, database and model checks pass on that code. Their new behavior hasn't been exercised in production yet. #207 (local-model timeout and keep-alive, #203) and #208 (deployment runbook, smoke-check script and opt-in integration tests, #187 and #100) are awaiting review. Follow-ups #209 to #212 are filed. Still open: #180, #188, #190 and the full production smoke check (#187).
 
 ## High Level Overview
 
@@ -22,12 +22,12 @@ This week the remaining backend features were connected to the website. An opera
 | Kill Switch Checked Before Credentials (#161) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Manual Cycle Cancellation (backend #192, screen #199) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | In-Process Scheduling & Keep-Alive (#184) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Orphaned-Cycle Recovery & AUTO Snapshot (#185, #186) | ✅ | ✅ | 🟡 in review (#204) | 🟡 in review (#204) | ⬜ |
+| Orphaned-Cycle Recovery & AUTO Snapshot (#185, #186) | ✅ | ✅ | ✅ | ✅ (unit/DB tests) | 🟡 deployed; not yet exercised in production |
 | Cycle-Lock Check on the Deployed Database (#180) | ⬜ | ✅ | ⬜ | ⬜ | ⬜ |
 | Production Runbook & Smoke Check (#187) | ✅ | ✅ | 🟡 in review (#208) | 🟡 in review (#208) | ⬜ |
 | Production Strategy Decision (#188) | ✅ | ✅ | 🟡 partial | ⬜ | ⬜ |
 | Production Trading Run (#190) | ⬜ | ✅ | ⬜ | ⬜ | ⬜ |
-| LLM Unavailable Reported as 503 (#160) | ✅ | ✅ | 🟡 in review (#205) | 🟡 in review (#205) | ⬜ |
+| LLM Unavailable Reported as 503 (#160) | ✅ | ✅ | ✅ | ✅ (unit/DB tests) | 🟡 deployed; not yet exercised in production |
 | Local-Model Timeout & Keep-Alive in Settings (#203) | ✅ | ✅ | 🟡 in review (#207) | 🟡 in review (#207) | ⬜ (production uses OpenAI) |
 | Token Verification, DB Migrations (#123, #122) | ⬜ | ✅ | ⬜ | ⬜ | ⬜ |
 | User-Owned AI Keys (#191) | ⬜ | ✅ | ⬜ | ⬜ | ⬜ |
@@ -41,7 +41,7 @@ This week the remaining backend features were connected to the website. An opera
 | **Samruddhi** | Built strategy selection in Settings and the timeline, the strategy replay screen, per-cycle token usage, the kill-switch-before-credentials fix, and the Cancel button for manual runs (in review). | Pick up the production-strategy replay comparison (#188). |
 | **Dhruv** | Built manual cycle cancellation (backend) and reviewed the strategy and replay pull requests. | TODO |
 | **Sandhya** | Built in-process scheduling and the keep-alive (#184); reviewed the team's pull requests and the Sprint 4 plan to prioritise production readiness. | Production settings for #184; deployment runbook (#187); cycle-lock check (#180); start the trading run. |
-| **Jared** | Fixed the integration-review cards (stored policy token, notional orders, audited manual orders, role checks, restartable schedules, watchlist-driven Settings and Market); wrote the Sprint 4 objectives and cards; live-tested the app and logged Ollama issues. | Restart recovery, AUTO-run audit record, model-outage errors, Ollama timeout/keep-alive settings, runbook and integration tests (in review); deployment wiki page. |
+| **Jared** | Fixed the integration-review cards (stored policy token, notional orders, audited manual orders, role checks, restartable schedules, watchlist-driven Settings and Market); wrote the Sprint 4 objectives and cards; live-tested the app and logged Ollama issues. | Merged: restart recovery, AUTO-run audit record, model-outage errors. In review: Ollama timeout/keep-alive, runbook, integration tests. Deployment wiki page. |
 
 ## Team Activities
 
@@ -51,6 +51,6 @@ This week the remaining backend features were connected to the website. An opera
 
 - **Scheduled runs happen inside the API in production.** Reason: Render's free tier has no background workers. Impact: no paid worker needed; Celery stays the default for local runs; without Redis, the scheduler log resets when the API restarts (run records stay in the database).
 - **Manual runs can be cancelled.** Reason: a stuck manual run blocked the agent. Impact: a user can stop a manual run before it places a trade; scheduled runs still need #185.
-- **Approvals wait for the agent's own runs (proposed in #204, in review).** Reason: recovery treats a run whose agent lock is free as abandoned, so an approval must hold that lock while it places its order. Impact: approving while a cycle or sweep is running returns "agent busy"; nothing is sent, the approval stays pending, and the operator retries when the run finishes.
+- **Approvals wait for the agent's own runs (#204, merged).** Reason: recovery treats a run whose agent lock is free as abandoned, so an approval must hold that lock while it places its order. Impact: approving while a cycle or sweep is running returns "agent busy"; nothing is sent, the approval stays pending, and the operator retries when the run finishes.
 - **Integration tests are opt-in (proposed in #208, in review).** Reason: they need live services and keys, and must not slow down or break the pull-request checks. Impact: they run nightly or on demand only after a repo admin sets `INTEGRATION_ALPACA` / `INTEGRATION_OPENAI`; the paper-order test never runs in CI.
 - **The local model stays loaded for 10 minutes by default (proposed in #207, in review).** Reason: Ollama's 5-minute default unloaded the model between sweeps; in a local CPU test the next cycle then timed out at 180 s, while with 10 minutes the first cycle after a 7-minute gap completed in 79 s. Impact: local runs only; production uses OpenAI, where keep-alive doesn't apply.
