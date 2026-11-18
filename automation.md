@@ -12,12 +12,16 @@ feature — it's the point:
 - **Scheduled agent execution** — **APScheduler** (running inside the API process) triggers
   the full pipeline (Context Assembler → Math Engine → Reasoning Orchestrator → Risk &
   Execution Engine) automatically on each agent's schedule (every 15 minutes by default)
-  during US market hours. The cycle is queued on **Redis**, and a **Celery worker** runs it,
-  evaluating each symbol in the agent's watchlist; a Postgres advisory lock keeps one agent's
-  cycles from overlapping. No human kicks off a scheduled cycle (though an operator can trigger one on
-  demand, pause their own scheduler, or halt all order dispatch with the kill switch).
-- **Deterministic indicator computation** — RSI-14 and SMA-20/50 are computed automatically
-  from fetched price bars every cycle, with no manual recalculation.
+  during US market hours, evaluating each symbol in the agent's watchlist. Locally and in
+  Docker Compose the cycle is queued on **Redis** and a **Celery worker** runs it; for
+  production, which has no worker, we chose to run it in the API process itself
+  (`SCHEDULER_EXECUTOR=inline`, #184). A Postgres advisory lock keeps one agent's cycles from
+  overlapping, and cycles cut off by a restart are closed out automatically (#185). No human
+  kicks off a scheduled cycle (though an operator can trigger one on demand, cancel a running
+  manual cycle, pause their own scheduler, or halt all order dispatch with the kill switch).
+- **Deterministic indicator computation** — RSI-14, SMA-20/50, MACD, ATR-14, relative volume
+  and the trend regime are computed automatically from fetched price bars every cycle, with no
+  manual recalculation.
 - **Automated safety enforcement** — every LLM-proposed decision is automatically checked
   against hardcoded rules (max 10% of equity per symbol, cash reserve, trading hours, data
   freshness, daily loss/order limits, kill switch) before anything reaches Alpaca. The LLM has
@@ -47,6 +51,10 @@ feature — it's the point:
   A CD workflow builds and pushes the backend and frontend Docker images to the GitHub
   Container Registry (GHCR) on merge to `main`. The deployed stack runs in the cloud —
   backend on Render, frontend on Vercel, database on Supabase.
+- **Keep-alive — GitHub Actions**
+  `keep-alive.yml` pings the production API's `/health` every 10 minutes on weekdays during US
+  market hours, so Render's free instance doesn't fall asleep and skip scheduled cycles. GitHub
+  runs scheduled workflows on a best-effort basis, so runs can be delayed or skipped.
 - **Test-coverage reporting**
   Coverage is measured in CI for both backend (pytest-cov) and frontend (Vitest), so we can
   track how well the safety-critical paths are tested over time.
@@ -54,7 +62,8 @@ feature — it's the point:
 ## 3. Planned but not yet implemented
 
 - **Integration-test automation in CI** — we plan to expand integration-test coverage beyond
-  the single live-service test and add an opt-in integration job in CI (#100).
+  the single live-service test and add an opt-in integration job in CI (#100). PR #208 (in
+  review) adds that tier and its workflow.
 - **Coverage threshold gate** — coverage is already measured; enforcing a `fail_under`
   threshold in CI is planned once a baseline is agreed.
 - **Database migrations in CI/CD** — Alembic migrations are planned (#122) and will run as a

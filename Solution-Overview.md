@@ -46,7 +46,7 @@ The central risk in this project isn't market risk — it's that LLMs are probab
 can hallucinate numbers, miscalculate position sizing, or emit malformed instructions. We
 chose a **three-layer separation of concerns** specifically to contain that risk:
 
-1. **Context Layer** — deterministic, code-only. Computes exact indicators (RSI, SMA) from
+1. **Context Layer** — deterministic, code-only. Computes exact indicators (RSI, SMA, MACD, ATR, relative volume and the trend regime) from
    real price data using Python math libraries, and reads the real paper account (cash,
    positions, open orders, market status). The LLM never does this math itself, and if the
    account can't be read the context says so and the agent holds instead of guessing.

@@ -89,11 +89,11 @@ flowchart LR
 
         Worker["Agent Worker<br/>Runs market analysis, agent reasoning<br/>and execution cycles"]
 
-        Scheduler["Scheduler<br/>[APScheduler, inside the API process]<br/>Requests each agent's cycle on its<br/>interval (default 15 minutes)"]
+        Scheduler["Scheduler<br/>[APScheduler, inside the API process]<br/>Starts each agent's cycle on its<br/>interval (default 15 minutes): queued for<br/>the worker, or run in the API (inline)"]
 
         DB[("PostgreSQL<br/>[Database Container]<br/>Users, configuration, snapshots,<br/>decisions, policies, orders and audit")]
 
-        Redis[("Redis<br/>[Data Store Container]<br/>Celery task queue and<br/>scheduler de-dup keys")]
+        Redis[("Redis<br/>[Data Store Container]<br/>Celery task queue and<br/>scheduler de-dup keys<br/>(optional in inline mode)")]
     end
 
     Alpaca["Alpaca<br/>[External System]<br/>Market Data API and<br/>Paper Trading API"]
@@ -141,13 +141,15 @@ flowchart LR
 | Container | Technology | Responsibility |
 |---|---|---|
 | Web Application | Next.js 15.x | Dashboard, settings, approvals, controls and audit timeline |
-| API Application | FastAPI 0.115.x | Authentication, authorization, configuration, manual cycles, approvals and the in-process scheduler |
-| Agent Worker | Celery 5.4.x | Market analysis, LLM proposals, policy validation and broker coordination |
-| Scheduler | APScheduler 3.x (inside the API process) | Queues each agent's scheduled cycles (default every 15 minutes) |
+| API Application | FastAPI 0.115.x | Authentication, authorization, configuration, manual cycles, approvals and the in-process scheduler (which also runs the scheduled cycles in inline mode) |
+| Agent Worker | Celery 5.4.x | Market analysis, LLM proposals, policy validation and broker coordination (in inline mode this runs inside the API process instead) |
+| Scheduler | APScheduler 3.x (inside the API process) | Starts each agent's scheduled cycles (default every 15 minutes): queues them for the worker (`SCHEDULER_EXECUTOR=celery`, the default) or runs them in the API process (`inline`) |
 | PostgreSQL | PostgreSQL 16.x | Authoritative application and audit database; also holds each agent's cycle lock (a Postgres advisory lock) |
-| Redis | Redis 7.x | Celery queue and scheduler de-dup keys |
+| Redis | Redis 7.x | Celery queue and scheduler de-dup keys; optional in inline mode (the scheduler log is then kept in memory) |
 | Alpaca | External API | Market data and paper-broker operations |
 | LLM Provider | Ollama on the host (default), OpenAI API or Anthropic (Claude) API | Structured decision proposals |
+
+**Inline mode (chosen for production).** Render's free tier has no background worker, so production is designed to run with `SCHEDULER_EXECUTOR=inline` (#184): the API process runs each scheduled cycle itself, taking over the Agent Worker's responsibilities above. Local and Docker Compose runs keep the Celery worker.
 
 ---
 
@@ -160,11 +162,11 @@ flowchart LR
     subgraph Backend["FastAPI API and Agent Worker - Backend Boundary"]
         ControlAPI["Control API<br/>[Component]<br/>Authentication, settings,<br/>trigger, approval and kill switch"]
 
-        Orchestrator["Agent Orchestrator<br/>[Component]<br/>Coordinates the complete<br/>decision-cycle state machine"]
+        Orchestrator["Agent Orchestrator<br/>[Component]<br/>Coordinates the complete<br/>decision-cycle state machine,<br/>picks the strategy prompt and<br/>recovers interrupted cycles"]
 
         MarketService["Market Service<br/>[Component]<br/>Retrieves bars, clock,<br/>account state, positions and orders"]
 
-        IndicatorService["Indicator Service<br/>[Component]<br/>Calculates RSI-14<br/>and SMA-20/50"]
+        IndicatorService["Indicator Service<br/>[Component]<br/>Calculates RSI-14, SMA-20/50,<br/>MACD, ATR-14, relative volume<br/>and the trend regime"]
 
         ContextBuilder["Context Builder<br/>[Component]<br/>Creates a versioned and<br/>token-bounded AgentContext"]
 
@@ -194,7 +196,7 @@ flowchart LR
     Alpaca -->|"Return market and account data"| MarketService
 
     MarketService -->|"Validated completed bars"| IndicatorService
-    IndicatorService -->|"RSI and SMA values"| ContextBuilder
+    IndicatorService -->|"Indicator values and regime"| ContextBuilder
     MarketService -->|"Live account, positions<br/>and open orders"| PolicyEngine
     MarketService -->|"Live account, positions,<br/>open orders and clock"| ContextBuilder
 
@@ -326,7 +328,8 @@ flowchart LR
 - External communication uses HTTPS.
 - Alpaca credentials are available only to trusted backend components.
 - Ollama runs on the Docker host (containers reach it via `host.docker.internal`), not as a Compose service.
-- The cloud deployment runs the frontend on Vercel, the backend on Render and the database on Supabase. CD pushes Docker images to GHCR.
+- The cloud deployment runs the frontend on Vercel, the backend on Render and the database on Supabase. Render and Vercel redeploy on every merge to `main`; CD pushes Docker images to GHCR.
+- The cloud deployment has no Worker container. It is designed to run the API with `SCHEDULER_EXECUTOR=inline` (#184), so scheduled cycles run in the API process and Redis is optional. Render's free tier sleeps after about 15 minutes without requests, so `.github/workflows/keep-alive.yml` pings `/health` every 10 minutes during market hours on weekdays. See [Deployment & Operations](Deployment-&-Operations).
 - Kubernetes and real-money infrastructure are outside the MVP scope.
 
 ---
@@ -381,7 +384,7 @@ sequenceDiagram
 ### Sequence Summary
 
 1. The Scheduler starts a tick. The tick is skipped if the market is closed or the kill switch is on.
-2. The Agent takes the agent's cycle lock, so a manual cycle and a scheduled sweep for the same agent never run at once (if another cycle holds it, the tick is skipped). It then reads the paper account (cash, positions, open orders and market status) once for the whole tick.
+2. The Agent takes the agent's cycle lock, so a manual cycle and a scheduled sweep for the same agent never run at once (if another cycle holds it, the tick is skipped). Before it starts, it closes out any cycle a restart left behind (#185). It then reads the paper account (cash, positions, open orders and market status) once for the whole tick.
 3. For each symbol in the agent's watchlist, the Agent sends structured market and account context to the LLM. If the account could not be read, the context says so and the prompt requires a HOLD.
 4. The LLM returns a `BUY`, `SELL`, or `HOLD` proposal for that symbol.
 5. A HOLD, or any proposal in OBSERVE_ONLY mode, is recorded and nothing is submitted.
