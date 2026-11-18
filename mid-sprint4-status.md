@@ -41,7 +41,7 @@ This week the remaining backend features were connected to the website. An opera
 | **Samruddhi** | Built strategy selection in Settings and the timeline, the strategy replay screen, per-cycle token usage, the kill-switch-before-credentials fix, and the Cancel button for manual runs (in review). | Pick up the production-strategy replay comparison (#188). |
 | **Dhruv** | Built manual cycle cancellation (backend) and reviewed the strategy and replay pull requests. | TODO |
 | **Sandhya** | Built in-process scheduling and the keep-alive (#184); reviewed the team's pull requests and the Sprint 4 plan to prioritise production readiness. | Production settings for #184; deployment runbook (#187); cycle-lock check (#180); start the trading run. |
-| **Jared** |  | Recovery of runs cut off by a restart, full record of automatic runs, clear errors when the model is unavailable, local-model timeout and keep-alive settings, deployment runbook and integration tests (all in review); Deployment & Operations wiki page. |
+| **Jared** | Fixed the integration-review cards (stored policy token, notional orders, audited manual orders, role checks, restartable schedules, watchlist-driven Settings and Market); wrote the Sprint 4 objectives and cards; live-tested the app and logged Ollama issues. | Restart recovery, AUTO-run audit record, model-outage errors, Ollama timeout/keep-alive settings, runbook and integration tests (in review); deployment wiki page. |
 
 ## Team Activities
 
