@@ -18,8 +18,8 @@ This week the remaining backend features were connected to the website. An opera
 | Strategy Replay Comparison in the UI (#194) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Per-Cycle Token Usage in the Timeline (#195) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Kill Switch Checked Before Credentials (#161) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Manual Cycle Cancellation (backend #192, screen #199) | ✅ | ✅ | ✅ | ✅ | 🟡 partial |
-| In-Process Scheduling & Keep-Alive (#184) | ✅ | ✅ | ✅ | ✅ | 🟡 partial |
+| Manual Cycle Cancellation (backend #192, screen #199) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| In-Process Scheduling & Keep-Alive (#184) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Orphaned-Cycle Recovery, AUTO Snapshot, Cycle-Lock Check (#185, #186, #180) | ⬜ | ✅ | ⬜ | ⬜ | ⬜ |
 | Production Runbook & Smoke Check (#187) | ⬜ | ✅ | ⬜ | ⬜ | ⬜ |
 | Production Strategy Decision (#188) | ✅ | ✅ | 🟡 partial | ⬜ | ⬜ |
