@@ -32,37 +32,149 @@ https://github.com/user-attachments/assets/c35f145a-16d3-4540-bbfa-9b1f69a27bde
 
 ## Sweep by sweep
 
-Each row links its full live recording, trimmed to start at the tick.
+<details>
+<summary>All 25 sweeps</summary>
 
-| Tick (ET) | HOLD | Trades | Orders | Recording |
-|---|---:|---|---:|---|
-| 9:36 | 12 | BUY 1 SPY, 10 GOOGL, 10 XOM (first trades) | 3 | [watch](https://github.com/user-attachments/assets/cc4df3bf-edae-4aa1-a802-d19f16f142d1) |
-| 9:51 | 9 | BUY 1 SPY, 1 GOOGL, 1 META, 1 TSLA, 5 CAT, 1 QQQ | 6 | [watch](https://github.com/user-attachments/assets/3126fa46-5f58-4198-a7ae-267f6bf96b3b) |
-| (10:06) | – | lost: local outage at 10:04 | 0 | – |
-| 10:23 | 11 | BUY GOOGL, META, TSLA, CAT | 4 | [watch](https://github.com/user-attachments/assets/dd0a6483-fde6-4022-921b-160d636e3df7) |
-| 10:38 | 13 | BUY META, QQQ | 2 | [watch](https://github.com/user-attachments/assets/f13d7227-a629-4700-8025-4fa2064797ff) |
-| 10:53 | 11 | BUY SPY, META, XOM, QQQ | 4 | [watch](https://github.com/user-attachments/assets/9fbf3ab3-5058-436a-bc78-77ec50b177a5) |
-| 11:08 | 10 | BUY 5 NVDA, SPY, META, TSLA, QQQ | 5 | [watch](https://github.com/user-attachments/assets/61c64f1a-06c3-498a-be2f-6e4a6306b8c2) |
-| 11:23 | 11 | BUY SPY, TSLA, CAT, QQQ | 4 | [watch](https://github.com/user-attachments/assets/9d3d103f-f102-4bb3-8914-d429872beda1) |
-| 11:38 | 14 | **SELL 5 NVDA** (first sell) | 1 | [watch](https://github.com/user-attachments/assets/ec25c6cc-308e-46da-8fb4-a429c282b9de) |
-| 11:53 | 14 | BUY 3 JPM | 1 | [watch](https://github.com/user-attachments/assets/c00ae446-5018-4173-a975-90c0bbf26f33) |
-| 12:08 | 13 | BUY GOOGL, JPM | 2 | [watch](https://github.com/user-attachments/assets/5258043d-be2f-44c3-aa93-23139e3b684a) |
-| 12:23 | 14 | **SELL 5 META**, held for approval, approved 12:28 (REQUIRED mode) | 1 | [watch](https://github.com/user-attachments/assets/ac5fb354-0fd7-4bdf-8a10-918c2491c26b) |
-| 12:38 | 15 | all HOLD | 0 | [watch](https://github.com/user-attachments/assets/086bcce0-d0f8-4c13-80e4-066e4b1883f1) |
-| 12:53 | 12 | BUY 5 AMZN, 1 GOOGL; **SELL 11 XOM** | 3 | [watch](https://github.com/user-attachments/assets/bddca6df-018c-45b9-a814-801eb1810443) |
-| 13:08 | 12 | BUY AMZN, GOOGL, JPM | 3 | [watch](https://github.com/user-attachments/assets/922199ce-5bf3-470f-b59c-ebcd2ce8deef) |
-| 13:23 | 14 | BUY JPM | 1 | [watch](https://github.com/user-attachments/assets/30fad0da-5830-4782-9414-96107bd77496) |
-| 13:38 | 14 | BUY JPM | 1 | [watch](https://github.com/user-attachments/assets/330ee8e7-6525-4df6-a089-1355910271f5) |
-| 13:53 | 11 | BUY SPY, AMZN, CAT, JPM | 4 | [watch](https://github.com/user-attachments/assets/9fbd5a1f-6b5d-4fa9-bbec-a3da9876a157) |
-| 14:08 | 11 | BUY SPY, AMZN, CAT, QQQ | 4 | [watch](https://github.com/user-attachments/assets/0b63ec1c-156c-423d-87dd-28e18d65f80a) |
-| 14:23 | 12 | BUY SPY, CAT, QQQ | 3 | [watch](https://github.com/user-attachments/assets/3e3b0f70-6e1a-43bb-b61b-690691c55b23) |
-| 14:38 | 11 | **SELL 15 GOOGL, 4 TSLA, 8 JPM**; BUY 5 MSFT | 4 | [watch](https://github.com/user-attachments/assets/b7123d23-ca82-49be-80c8-c4304a918b26) |
-| 14:53 | 13 | BUY QQQ, MSFT | 2 | [watch](https://github.com/user-attachments/assets/bda379dd-4e87-4854-b18f-f9ceeb2559c4) |
-| 15:08 | 14 | BUY 1 AAPL (order 59) | 1 | [watch](https://github.com/user-attachments/assets/31ef0489-6994-4d1d-85ca-4bfd8af12bdb) |
-| 15:23 | 14 | **SELL 10 CAT** (order 60, the cap) | 1 | [watch](https://github.com/user-attachments/assets/ab7e80a6-a6f6-4c6d-a426-5e35d1f55e2c) |
-| 15:38 | 9 | 6 denied by P-012 (2 sells, 4 buys) | 0 | [watch](https://github.com/user-attachments/assets/28e7c80d-885c-4d19-977b-fbe8cd387f7a) |
-| 15:53 | 10 | 5 denied by P-012 (1 sell, 4 buys) | 0 | [watch](https://github.com/user-attachments/assets/df7614b1-8981-46ad-940c-bc5537ea9980) |
-| **Total** | **304** | 53 buy and 7 sell orders; 11 denials | **60** | |
+| Tick (ET) | HOLD | Trades | Orders |
+|---|---:|---|---:|
+| 9:36 | 12 | BUY 1 SPY, 10 GOOGL, 10 XOM (first trades) | 3 |
+| 9:51 | 9 | BUY 1 SPY, 1 GOOGL, 1 META, 1 TSLA, 5 CAT, 1 QQQ | 6 |
+| (10:06) | – | lost: local outage at 10:04 | 0 |
+| 10:23 | 11 | BUY GOOGL, META, TSLA, CAT | 4 |
+| 10:38 | 13 | BUY META, QQQ | 2 |
+| 10:53 | 11 | BUY SPY, META, XOM, QQQ | 4 |
+| 11:08 | 10 | BUY 5 NVDA, SPY, META, TSLA, QQQ | 5 |
+| 11:23 | 11 | BUY SPY, TSLA, CAT, QQQ | 4 |
+| 11:38 | 14 | **SELL 5 NVDA** (first sell) | 1 |
+| 11:53 | 14 | BUY 3 JPM | 1 |
+| 12:08 | 13 | BUY GOOGL, JPM | 2 |
+| 12:23 | 14 | **SELL 5 META**, held for approval, approved 12:28 (REQUIRED mode) | 1 |
+| 12:38 | 15 | all HOLD | 0 |
+| 12:53 | 12 | BUY 5 AMZN, 1 GOOGL; **SELL 11 XOM** | 3 |
+| 13:08 | 12 | BUY AMZN, GOOGL, JPM | 3 |
+| 13:23 | 14 | BUY JPM | 1 |
+| 13:38 | 14 | BUY JPM | 1 |
+| 13:53 | 11 | BUY SPY, AMZN, CAT, JPM | 4 |
+| 14:08 | 11 | BUY SPY, AMZN, CAT, QQQ | 4 |
+| 14:23 | 12 | BUY SPY, CAT, QQQ | 3 |
+| 14:38 | 11 | **SELL 15 GOOGL, 4 TSLA, 8 JPM**; BUY 5 MSFT | 4 |
+| 14:53 | 13 | BUY QQQ, MSFT | 2 |
+| 15:08 | 14 | BUY 1 AAPL (order 59) | 1 |
+| 15:23 | 14 | **SELL 10 CAT** (order 60, the cap) | 1 |
+| 15:38 | 9 | 6 denied by P-012 (2 sells, 4 buys) | 0 |
+| 15:53 | 10 | 5 denied by P-012 (1 sell, 4 buys) | 0 |
+| **Total** | **304** | 53 buy and 7 sell orders; 11 denials | **60** |
+
+</details>
+
+### Watch the 25 sweeps
+
+Each recording is the full live take, trimmed to start at the tick.
+
+<details>
+<summary>Show all 25 recordings</summary>
+
+#### 9:36 sweep: BUY 1 SPY, 10 GOOGL, 10 XOM (first trades)
+
+https://github.com/user-attachments/assets/cc4df3bf-edae-4aa1-a802-d19f16f142d1
+
+#### 9:51 sweep: BUY 1 SPY, 1 GOOGL, 1 META, 1 TSLA, 5 CAT, 1 QQQ
+
+https://github.com/user-attachments/assets/3126fa46-5f58-4198-a7ae-267f6bf96b3b
+
+#### 10:23 sweep: BUY GOOGL, META, TSLA, CAT
+
+https://github.com/user-attachments/assets/dd0a6483-fde6-4022-921b-160d636e3df7
+
+#### 10:38 sweep: BUY META, QQQ
+
+https://github.com/user-attachments/assets/f13d7227-a629-4700-8025-4fa2064797ff
+
+#### 10:53 sweep: BUY SPY, META, XOM, QQQ
+
+https://github.com/user-attachments/assets/9fbf3ab3-5058-436a-bc78-77ec50b177a5
+
+#### 11:08 sweep: BUY 5 NVDA, SPY, META, TSLA, QQQ
+
+https://github.com/user-attachments/assets/61c64f1a-06c3-498a-be2f-6e4a6306b8c2
+
+#### 11:23 sweep: BUY SPY, TSLA, CAT, QQQ
+
+https://github.com/user-attachments/assets/9d3d103f-f102-4bb3-8914-d429872beda1
+
+#### 11:38 sweep: SELL 5 NVDA (first sell)
+
+https://github.com/user-attachments/assets/ec25c6cc-308e-46da-8fb4-a429c282b9de
+
+#### 11:53 sweep: BUY 3 JPM
+
+https://github.com/user-attachments/assets/c00ae446-5018-4173-a975-90c0bbf26f33
+
+#### 12:08 sweep: BUY GOOGL, JPM
+
+https://github.com/user-attachments/assets/5258043d-be2f-44c3-aa93-23139e3b684a
+
+#### 12:23 sweep: SELL 5 META, held for approval, approved 12:28 (REQUIRED mode)
+
+https://github.com/user-attachments/assets/ac5fb354-0fd7-4bdf-8a10-918c2491c26b
+
+#### 12:38 sweep: all HOLD
+
+https://github.com/user-attachments/assets/086bcce0-d0f8-4c13-80e4-066e4b1883f1
+
+#### 12:53 sweep: BUY 5 AMZN, 1 GOOGL; SELL 11 XOM
+
+https://github.com/user-attachments/assets/bddca6df-018c-45b9-a814-801eb1810443
+
+#### 13:08 sweep: BUY AMZN, GOOGL, JPM
+
+https://github.com/user-attachments/assets/922199ce-5bf3-470f-b59c-ebcd2ce8deef
+
+#### 13:23 sweep: BUY JPM
+
+https://github.com/user-attachments/assets/30fad0da-5830-4782-9414-96107bd77496
+
+#### 13:38 sweep: BUY JPM
+
+https://github.com/user-attachments/assets/330ee8e7-6525-4df6-a089-1355910271f5
+
+#### 13:53 sweep: BUY SPY, AMZN, CAT, JPM
+
+https://github.com/user-attachments/assets/9fbd5a1f-6b5d-4fa9-bbec-a3da9876a157
+
+#### 14:08 sweep: BUY SPY, AMZN, CAT, QQQ
+
+https://github.com/user-attachments/assets/0b63ec1c-156c-423d-87dd-28e18d65f80a
+
+#### 14:23 sweep: BUY SPY, CAT, QQQ
+
+https://github.com/user-attachments/assets/3e3b0f70-6e1a-43bb-b61b-690691c55b23
+
+#### 14:38 sweep: SELL 15 GOOGL, 4 TSLA, 8 JPM; BUY 5 MSFT
+
+https://github.com/user-attachments/assets/b7123d23-ca82-49be-80c8-c4304a918b26
+
+#### 14:53 sweep: BUY QQQ, MSFT
+
+https://github.com/user-attachments/assets/bda379dd-4e87-4854-b18f-f9ceeb2559c4
+
+#### 15:08 sweep: BUY 1 AAPL (order 59)
+
+https://github.com/user-attachments/assets/31ef0489-6994-4d1d-85ca-4bfd8af12bdb
+
+#### 15:23 sweep: SELL 10 CAT (order 60, the cap)
+
+https://github.com/user-attachments/assets/ab7e80a6-a6f6-4c6d-a426-5e35d1f55e2c
+
+#### 15:38 sweep: 6 denied by P-012 (2 sells, 4 buys)
+
+https://github.com/user-attachments/assets/28e7c80d-885c-4d19-977b-fbe8cd387f7a
+
+#### 15:53 sweep: 5 denied by P-012 (1 sell, 4 buys)
+
+https://github.com/user-attachments/assets/df7614b1-8981-46ad-940c-bc5537ea9980
+
+</details>
 
 ## A traced BUY
 
