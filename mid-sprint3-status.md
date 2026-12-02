@@ -52,3 +52,7 @@ This week the project went from a working engine to a working application. The w
 - **Screens refresh on their own, with a clearly labeled manual override.** Reason: operators need to see and step in during demos. Impact: the override skips the risk checks (the emergency stop still blocks it) and asks for confirmation.
 - **The frontend gets its status names from the backend.** Reason: avoid hardcoded copies going stale. Impact: renames need no frontend change.
 - **Market-data fix prioritised.** Reason: old prices make the freshness rule deny trades. Impact: demos run in market hours until it is fixed.
+
+## Corrections (added December 1, 2026)
+
+- "11 of our 13 Sprint 3 stories are done": when this report was written (12:54 on Nov 3), the Sprint 3 milestone held 14 issues and 12 were closed, because #33 (already closed) was moved into it on Nov 1. Only #138 and #141 were open. The update at the top ("15 of 19") counts #33.

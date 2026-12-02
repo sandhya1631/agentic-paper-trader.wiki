@@ -111,3 +111,9 @@ tracked to closure.
   Impact: Not yet merged — if shipped as-is, an agent configured below 10% would still be
   allowed to allocate up to the full 10%, silently bypassing its own configured limit.
 
+## Corrections (added December 1, 2026)
+
+- Jared's *Last Week*, "this morning, manually closing 11 stale issues/epics … #1, #6, #8, #9, #10, #24, #25, #35, #38, #53, #54, #55": the list has 12 numbers. Jared closed 11 of them (#1, #8, #9, #10, #24, #25, #35, #38, #53, #54, #55) on the evening of Oct 5, between 20:24 and 20:57, not that morning; #6 had closed on Sept 21. For the same reason the overview's "six major feature areas closed out" this week were five (#1, #7, #8, #9, #10).
+- Sandhya's *This Week* lists #30 and #38. On Oct 6, #38 had no assignee and was already closed (Oct 5, in the pass above), and #30 was assigned to Dhruv and Samruddhi. #30 belongs in Dhruv's list (he stayed assigned until Oct 13), not Sandhya's.
+- The *Last Week* column includes PRs merged Sept 22–28, before Sprint 1 began on Sept 29: #37, #40, #41 (Samruddhi), #47, #48 (Dhruv), #46 (Sandhya), and #36, #44, #45 (Jared). That work belongs to Sprint 0. Sprint 1's merges up to Oct 6 were #49, #50, #51, #52, #57, #59 and #65.
+

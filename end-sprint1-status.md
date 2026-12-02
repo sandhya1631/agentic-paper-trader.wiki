@@ -47,3 +47,8 @@ This week we moved from scaffolding to a real, guarded agent loop. We built the 
 - **BUY/SELL proposals must have a positive quantity.** Reason: a missing quantity silently became zero. Impact: safer decisions.
 - **Data errors now fail the cycle.** Reason: missing data should not look like "no data". Impact: more reliable cycles.
 - **Hosting: Render (backend), Vercel (frontend), Supabase (database).** Deployed backend uses OpenAI since the local model cannot run on Render's free tier.
+
+## Corrections (added December 1, 2026)
+
+- Samruddhi's and Sandhya's *This Week* ("Finish overlap prevention", "Finish market-hours check"): both merged on Oct 13, the day of this report: the market-hours check in PR #92 (13:58) and overlap prevention in PR #93 (14:34). The feature table above marks both Integrated, so they belong under *Last Week*: "Finished overlap prevention (#93)" and "Finished the market-hours check (#92)". For the same reason the reporting period is Oct 6 – Oct 13, not Oct 12: the page also reports the other Oct 13 merges, #88 (08:13) and #95 (19:39).
+- Jared's *Last Week*, "Completion of stray Sprint, zero items and foundational work", is a typo for "Completed the stray Sprint 0 items and foundational work."

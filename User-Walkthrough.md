@@ -6,7 +6,7 @@ What a user does, screen by screen (recorded December 1, 2026). To run it locall
 
 https://github.com/user-attachments/assets/cf4d1d04-e9bb-4f6e-b744-0d99a8409597
 
-*New users start as viewers; an admin makes them an operator to run the agent.*
+*New users start as viewers; an admin promotes them to operator with a database update (there is no role screen yet).*
 
 ## 2. Connect the Alpaca paper account
 
@@ -54,7 +54,7 @@ https://github.com/user-attachments/assets/c35f145a-16d3-4540-bbfa-9b1f69a27bde
 
 https://github.com/user-attachments/assets/668dae38-3349-43b7-9584-a11413487635
 
-*Every fill links to the decision that placed it.*
+*Every fill the agent placed links to the decision behind it.*
 
 ## 7. Approve or reject
 

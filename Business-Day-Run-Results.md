@@ -4,10 +4,10 @@ Tuesday, December 1, 2026: one full trading day on a local copy of the app (froz
 
 | | |
 |---|---|
-| **Model** | Claude Sonnet 5.5, on the user's own key |
+| **Model** | Claude Sonnet 5.5 (server setting `ANTHROPIC_MODEL`, set to Sonnet 5.5 for this run; the code default is Opus 5.5), on the user's own key |
 | **Strategy** | S-003 Conservative Trend Following |
 | **Watchlist** | 15 stocks: AAPL NVDA SPY AMZN GOOGL META TSLA XOM JNJ KO WMT CAT QQQ MSFT JPM |
-| **Mode and timing** | AUTO, every 15 minutes, daily cap 60 orders (default 10); allocation and reserve limits unchanged |
+| **Mode and timing** | AUTO, every 15 minutes, daily cap 60 orders (`MAX_ORDERS_PER_DAY`; the default is 10); allocation and reserve limits unchanged |
 | **Outcome** | 25 sweeps · 60 orders (53 buys, 7 sells), all filled · 1 human approval · 11 policy denials · 0 failed cycles |
 
 ## Watch the day
@@ -187,7 +187,7 @@ BUY 10 GOOGL in the 9:36 sweep: the model's rationale, the prompt and raw JSON, 
 *Every policy passes; P-012 shows 1 order of 60.*
 
 ![Trade history row BUY 10 XOM filled at $165.20 with an Agent cycle link](https://github.com/user-attachments/assets/ddf073ea-6fb1-4a86-a6d8-8eaa556d50f3)
-*And the other direction: every fill links to the decision that placed it (BUY 10 XOM, $165.20).*
+*And the other direction: every fill from an agent order links to the decision that placed it (BUY 10 XOM, $165.20).*
 
 ## A traced SELL
 
@@ -249,7 +249,7 @@ https://github.com/user-attachments/assets/10ebf701-2a8a-4b46-8a6e-f526516865ce
 
 ## Model usage
 
-About 8,200 context tokens per cycle (the audit trail shows 8,164 of 128,000), across 375 scheduled cycles and 4 manual ones. The cost is on the Anthropic Console.
+About 8,200 input tokens per cycle by the app's estimate (characters ÷ 4; the audit trail shows 8,164 of the 128,000-token window it assumes for cloud models), across 375 scheduled cycles and 4 manual ones. The cost is on the Anthropic Console.
 
 ## Incidents
 

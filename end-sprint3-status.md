@@ -62,3 +62,10 @@ Our own testing and an integration review of the merged work found ten more issu
 - **Role-based access.** Reason: read-only users should not approve trades or place orders. Impact: approve, reject and manual orders need the operator or admin role.
 - **The agent works across the whole watchlist.** Reason: it was mostly deciding on one stock. Impact: every stock is evaluated each run, with the safety checks applied per stock.
 - **Open issues carried into Sprint 4.** Reason: found by our own testing and review. Impact: ten fix cards are the first Sprint 4 priority.
+
+## Corrections (added December 1, 2026)
+
+- "Reporting period: Oct 27 – Nov 10": this overlaps mid-sprint3-status (Oct 27 – Nov 3), and the overview starts "Since the mid-sprint report". The period this page covers is Nov 3 – Nov 10.
+- "All 10 planned Sprint 3 stories are done, plus 12 additional stories": all 10 planned stories are done, but two of them (#119, #121) moved to the Sprint 2 milestone on Oct 27. So the 22 closed cards in the Sprint 3 milestone are 8 planned stories and 14 added during the sprint (#33, #138, #139, #141, #142, #143, #150, #151, #153, #154, #156, #166, #169, #172), not 12.
+- "found ten more issues … scheduled for Sprint 4" and "ten fix cards are the first Sprint 4 priority": Team Activities lists twelve cards (#160–#165, #175–#180). #160 and #161 were already in the Sprint 4 milestone (since Nov 4); the other ten were open in the Sprint 3 milestone. That afternoon, after this page was written (13:49), PRs #181–#183 (merged 14:15–14:55) fixed nine of them (#162–#165, #175–#179), which closed in Sprint 3; only #180 moved to Sprint 4 (22:30 on Nov 10).
+- Dhruv's *Last Week*, "improved how the agent's context and prompt are built for the local model": that is PR #174, which merged at 15:55 on Nov 10, two hours after this page was written. It was still in review, as the row "Richer Market Data & Strategy Choice for the Agent" (Dev Complete ⬜) shows.

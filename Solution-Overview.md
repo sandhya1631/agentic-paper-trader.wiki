@@ -12,16 +12,17 @@ the agent itself decides and acts, within hardcoded limits that no LLM output ca
   asks an LLM to reason over it, and validates/executes any resulting trade decision
 - A **web dashboard** (Next.js + Tailwind) that lets a human operator observe the agent's
   activity and exercise control — trigger a cycle on demand, approve or reject a proposed
-  trade, and activate an emergency kill switch
+  trade, and (for an admin) activate an emergency kill switch
 - A **PostgreSQL database** that stores a full audit trail of every decision, whether
   it was approved or rejected, and the market context behind it
 
-**Hosting:** All services run as containers orchestrated with Docker Compose, keeping the
-agent loop, the API/backend, the dashboard, and the database reproducible across every team
-member's machine and as a single deployable unit for demos. The project is also deployed to
-the cloud — backend on **Render**, frontend on **Vercel**, database on **Supabase** — with a
-CI/CD workflow building and pushing container images to GHCR. A full distributed/multi-region
-deployment is out of scope for this semester.
+**Hosting:** All services are defined in one Docker Compose file (the Ollama model runs on the
+host), keeping the agent loop, the API/backend, the dashboard, and the database reproducible
+across every team member's machine. The project is also deployed to the cloud: **Render**
+builds and runs the backend from `main`, **Vercel** builds the frontend, each on every merge,
+and **Supabase** hosts the database. A separate CD workflow publishes backend and frontend
+images to GHCR; no deployment uses them. A full distributed/multi-region deployment is out of
+scope for this semester.
 
 **Types of users:**
 - **The Aspiring Retail Investor** — wants systematic, emotion-free trading without
@@ -35,7 +36,7 @@ All three interact with the system the same way: they set up and schedule the ag
 its behavior through the dashboard, where an operator can also edit the agent's watchlist and
 approval mode (#141/#138). Depending on the agent's approval mode, an operator
 may also approve or reject each proposed trade before it executes (or let it run fully
-autonomously), and can trigger a cycle or hit the kill switch. Every trade the agent proposes
+autonomously), and can trigger a cycle; an admin can also hit the kill switch. Every trade the agent proposes
 flows through the deterministic safety layer. The one exception to that layer is a clearly
 labeled manual order ticket for operators (used for demos): it is a human override that the kill
 switch still blocks, but it does not run the risk policies.
@@ -61,7 +62,10 @@ chose a **three-layer separation of concerns** specifically to contain that risk
    against hardcoded rules (a configurable max per-symbol allocation, cash-reserve and
    trading-hours checks, daily loss/order limits, duplicate-order and kill-switch checks)
    before it ever reaches the Alpaca API. A structurally valid order is still rejected if it
-   violates a safety rule.
+   violates a safety rule. The broker gateway itself recomputes the HMAC-signed policy token
+   from that evaluation and refuses the order if the token is forged, doesn't match the order
+   or is more than 60 seconds old (#123), so an agent order can't reach Alpaca without passing
+   these rules.
 
 ![Policy table for BUY 3 NVDA: every policy passes except P-012, the daily order cap](https://github.com/user-attachments/assets/cb19480a-8abb-4713-b0b8-a854eba9362f)
 *Dec 1, 2026, 3:38 PM: BUY 3 NVDA passes every policy except P-012 (60 orders today, the daily cap). It is denied and no order is sent.*
@@ -82,8 +86,9 @@ https://github.com/user-attachments/assets/10ebf701-2a8a-4b46-8a6e-f526516865ce
   BUY/SELL proposal parks in a Pending Approval state, shown with a non-binding preview of the
   policy results, for an operator to approve or reject. On approval the policies are evaluated
   again against fresh account state, and only an allowed order is sent. Fully
-  autonomous (AUTO) operation is also supported. Deterministic, code-level review runs in
-  every mode and cannot be overridden; human approval is layered on top of it, not instead of it.
+  autonomous (AUTO) operation is also supported. Every order the agent sends passes the
+  deterministic, code-level review in every mode, and that review cannot be overridden
+  (OBSERVE_ONLY sends no orders at all); human approval is layered on top of it, not instead of it.
 
 ![Approvals: a SELL of 5 META shares with the model's rationale and Approve and Reject buttons](https://github.com/user-attachments/assets/3ee086c9-44ee-4085-a4c5-d6b703eefc1d)
 *REQUIRED mode on Dec 1, 2026: a scheduled SELL 5 META waits for a person, with a non-binding policy preview.*

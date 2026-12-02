@@ -1,8 +1,8 @@
 # Automation
 
 This page describes how automation is applied across the project — both in the software
-we're building and in our own development workflow. These are our initial plans for the
-semester; they are expected to evolve as we learn more.
+we're building and in our own development workflow. It describes the automation as built
+(December 2026); section 3 lists what is still planned.
 
 ## 1. Automation *within* the solution (product-level)
 
@@ -16,13 +16,17 @@ feature — it's the point:
   Docker Compose the cycle is queued on **Redis** and a **Celery worker** runs it; for
   production, which has no worker, we chose to run it in the API process itself
   (`SCHEDULER_EXECUTOR=inline`, #184). A Postgres advisory lock keeps one agent's cycles from
-  overlapping, and cycles cut off by a restart are closed out automatically (#185). No human
-  kicks off a scheduled cycle (though an operator can trigger one on demand, cancel a running
-  manual cycle, pause their own scheduler, or halt all order dispatch with the kill switch).
+  overlapping, and cycles cut off by a restart are recovered automatically (#185); one cut off
+  while placing an order is reconciled against Alpaca after 10 minutes (#211). No human
+  kicks off a scheduled cycle (though an operator can trigger one on demand or cancel a running
+  manual cycle, any owner can pause their own scheduler, and an admin can halt all order
+  dispatch with the kill switch).
 
   ![Schedule running every 15 minutes](https://github.com/user-attachments/assets/61f47861-149c-485d-9f47-5f83ba49a50c)
   *No person starts a scheduled cycle: on Dec 1, 2026 the 9:36 AM tick ran on its own ([see it run](../wiki)).*
 
+- **Order reconciliation** — every scheduler tick refreshes the agents' unfinished orders from
+  Alpaca (fills, cancels), even while the kill switch is on or the market is closed (#215).
 - **Deterministic indicator computation** — RSI-14, SMA-20/50, MACD, ATR-14, relative volume
   and the trend regime are computed automatically from fetched price bars every cycle, with no
   manual recalculation.
@@ -46,7 +50,8 @@ feature — it's the point:
 ## 2. Automation of our development workflow
 
 - **Continuous Integration — GitHub Actions**
-  On every pull request to `main` and every push to `main`, CI runs backend Ruff lint, mypy type-checking, and the
+  On every pull request to `main` and every push to `main`, CI runs backend Ruff lint, mypy type-checking, the
+  Alembic migrations on a fresh database plus `alembic check` (models and migrations must match), and the
   PyTest suite with coverage — plus the frontend ESLint, type-check, Vitest coverage and
   production build — including targeted tests for the safety-guardrail logic (the highest-risk
   code in the system). This gives fast feedback before code merges to main.
@@ -60,8 +65,18 @@ feature — it's the point:
   machines.
 - **Continuous Deployment — GitHub Actions + hosting**
   A CD workflow builds and pushes the backend and frontend Docker images to the GitHub
-  Container Registry (GHCR) on merge to `main`. The deployed stack runs in the cloud —
-  backend on Render, frontend on Vercel, database on Supabase.
+  Container Registry (GHCR) on merge to `main`; no deployment uses these images. Separately,
+  Render (backend) and Vercel (frontend) each build and deploy `main` automatically on every
+  merge, and the database runs on Supabase.
+- **Database migrations — Alembic**
+  Schema changes are Alembic migrations (#122). The container entrypoint runs
+  `alembic upgrade head` before the API or worker starts, so every Render deploy applies them,
+  and CI applies them to a fresh database and runs `alembic check`. Follow-ups: #234.
+- **Integration tests (opt-in) — GitHub Actions**
+  `integration.yml` runs the live-service tier (Alpaca paper, a live LLM, a full agent cycle)
+  on demand, or nightly when a repository variable opts a service in (#100, PR #208). Its only
+  LLM opt-in is OpenAI, which is out of scope, so the Claude cases and the paper-order round
+  trip run locally (`docs/integration-tests.md`); they passed on Nov 30.
 - **Keep-alive — GitHub Actions**
   `keep-alive.yml` pings the production API's `/health` every 10 minutes on weekdays during US
   market hours, so Render's free instance doesn't fall asleep and skip scheduled cycles. GitHub
@@ -72,13 +87,8 @@ feature — it's the point:
 
 ## 3. Planned but not yet implemented
 
-- **Integration-test automation in CI** — we plan to expand integration-test coverage beyond
-  the single live-service test and add an opt-in integration job in CI (#100). PR #208 (in
-  review) adds that tier and its workflow.
 - **Coverage threshold gate** — coverage is already measured; enforcing a `fail_under`
   threshold in CI is planned once a baseline is agreed.
-- **Database migrations in CI/CD** — Alembic migrations are planned (#122) and will run as a
-  deploy step; today the schema is created/patched on startup.
 
 ## Why this approach
 

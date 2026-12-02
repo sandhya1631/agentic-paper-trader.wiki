@@ -49,3 +49,8 @@ This sprint we turned the agent from something that only suggests a trade into s
 - **Daily limits use the US/Eastern trading day, and the order cap is a setting (default 10).** Reason: limits should reset with the market day. Impact: more accurate daily counts.
 - **Scheduled cycles run through Celery and Redis.** Reason: reliable background runs. Impact: the scheduler runs in Docker; cloud hosting keeps it off because workers need a paid plan.
 - **Pending approvals now show policy results and a configurable expiry.** Reason: operators should see why a trade is safe or not. Impact: clearer approval decisions.
+
+## Corrections (added December 1, 2026)
+
+- "All 18 Sprint 2 stories are done", with the #119/#121 row ✅ in every column: #119 and #121 were moved into Sprint 2 at 23:35–23:36 on Oct 27, the same minute their PRs #128 and #129 were opened, and both PRs merged on Nov 1. When this text was added (23:43 on Oct 27), 16 of the 18 were done, the #119/#121 row was in review rather than Integrated, and the work in Jared's *This Week* ("Built the paginated cycle-list endpoint and per-cycle policy persistence") was in those two open PRs. Also, of "a few small PRs still in review", the extra approval tests (PR #127) had already merged at 14:57 on Oct 27.
+- Dhruv's *This Week* "Save policy results for every cycle" is the same work as Jared's per-cycle policy persistence (#121): #121 was reassigned from Dhruv to Jared at 22:52 on Oct 27, and Jared opened PR #129 for it. Dhruv's remaining item was the illegal-order test suite (#78).

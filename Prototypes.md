@@ -1,17 +1,17 @@
 # UI Prototypes
 
 Prototype screenshots of the Agentic Paper Trader web dashboard (Next.js + Tailwind
-frontend against the FastAPI backend). These capture the current look-and-feel of the
+frontend against the FastAPI backend). These captured the Sprint 3 look-and-feel of the
 operator-facing screens and are for internal design reference; they are not final.
-The **Market** (price/indicator charts) and **Approvals** screens are not captured here yet.
+The **Market** (price/indicator charts) and **Approvals** screens were added at the end of this page on Dec 1, 2026.
 
-**Update (Dec 1, 2026):** the Approvals and Market screens are now at the end of this page. These are the Sprint 3 prototypes; the final screens are in the [User Walkthrough](../wiki/User-Walkthrough), and the dashboard was redesigned in Sprint 4.
+**Update (Dec 1, 2026):** the final screens are in the [User Walkthrough](../wiki/User-Walkthrough), and the dashboard was redesigned in Sprint 4 (#226).
 
 > Images are hosted as GitHub user-attachments and render inline when this file is viewed
 > on GitHub.
 
 ## Create Account
-Operator registration screen — create a new account to access the agent console.
+Registration screen — create a new account to access the agent console. New accounts start as viewers.
 
 ![CreateAccount](https://github.com/user-attachments/assets/5a202864-0d8c-4315-8c5a-ccdc6e306a81)
 

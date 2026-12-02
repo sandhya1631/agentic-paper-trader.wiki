@@ -6,7 +6,7 @@ Our vision is a fully autonomous trading agent capable of ingesting live market 
 
 ### Project Scope 
 For this semester, the scope is narrowed to a single-broker MVP built around the Alpaca Paper Trading API. The system will:
-- Ingest live OHLCV market data and compute deterministic technical indicators (RSI, SMA)
+- Ingest live OHLCV market data and compute deterministic technical indicators (RSI, SMA, MACD, ATR, relative volume and a trend regime)
 - Use an LLM to reason over that data and propose Buy/Sell/Hold decisions as structured, schema-validated JSON
 - Enforce hardcoded risk guardrails (cash checks, max position limits) before any trade executes
 - Execute approved trades against the Alpaca paper sandbox
@@ -17,7 +17,7 @@ For this semester, the scope is narrowed to a single-broker MVP built around the
 
 https://github.com/user-attachments/assets/c35f145a-16d3-4540-bbfa-9b1f69a27bde
 
-*December 1, 2026, 9:36 AM ET, filmed live. The scheduled agent decides each of 15 stocks with Claude Sonnet 5.5; three BUYs pass every risk policy and go to Alpaca (paper). Full results: [Business-Day Run Results](../wiki/Business-Day-Run-Results).*
+*December 1, 2026, 9:36 AM ET, filmed live on a local copy of the app (not the deployed site). The scheduled agent decides each of 15 stocks with Claude Sonnet 5.5; three BUYs pass every risk policy and go to Alpaca (paper). Full results: [Business-Day Run Results](../wiki/Business-Day-Run-Results).*
 
 ## Roles
 - Project Lead: Sandhya
@@ -43,7 +43,7 @@ https://github.com/user-attachments/assets/c35f145a-16d3-4540-bbfa-9b1f69a27bde
 ## Assumptions 
 - The project will integrate with a single paper trading platform (Alpaca) rather than multiple brokers
 - Live market data will be available throughout the semester via Alpaca/Polygon/yfinance at no significant cost *(in practice: Alpaca's market-data API, IEX feed)*
-- A cloud-hosted LLM will be used for reliable structured tool-calling and low latency *(in practice: the default is a local Ollama model, with OpenAI and Anthropic Claude as the cloud options (#154))*
+- A cloud-hosted LLM will be used for reliable structured tool-calling and low latency *(in practice: the code default is a local Ollama model, and Anthropic Claude (#154) is the tested cloud option, used for the Dec 1 run. The code also supports OpenAI, which has been out of the tested scope since Nov 30, although the deployed backend still runs OpenAI's `gpt-4o-mini`.)*
 - The agent will run on a scheduled polling cycle (e.g., every 5–15 minutes) rather than continuous real-time streaming
 - Success will be measured by functionality delivered (working agent loop, guardrails, dashboard, audit trail) rather than trading profitability
 - All trades will run against a simulated paper account — no real funds are involved
