@@ -19,6 +19,8 @@ https://github.com/user-attachments/assets/c35f145a-16d3-4540-bbfa-9b1f69a27bde
 
 *December 1, 2026, 9:36 AM ET, filmed live on a local copy of the app (not the deployed site). The scheduled agent decides each of 15 stocks with Claude Sonnet 5.5; three BUYs pass every risk policy and go to Alpaca (paper). Full results: [Business-Day Run Results](../wiki/Business-Day-Run-Results).*
 
+Every screenshot and video on this wiki is collected, labeled, in the [Media Gallery](../wiki/Media-Gallery).
+
 ## Roles
 - Project Lead: Sandhya
 - Project Manager: Sandhya

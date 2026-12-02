@@ -1,6 +1,7 @@
 ### Agentic Paper Trader
 * [Project Overview](../wiki)
 * [User Walkthrough](../wiki/User-Walkthrough)
+* [Media Gallery](../wiki/Media-Gallery)
 * [Project Board](https://github.com/users/sandhya1631/projects/2/views/1)
 ### Requirements
 * [Epics/Feature/Stories](../wiki/Epics-%7C-Features-%7C-Stories)
