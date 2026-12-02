@@ -1,5 +1,6 @@
 ### Agentic Paper Trader
 * [Project Overview](../wiki)
+* [User Walkthrough](../wiki/User-Walkthrough)
 * [Project Board](https://github.com/users/sandhya1631/projects/2/views/1)
 ### Requirements
 * [Epics/Feature/Stories](../wiki/Epics-%7C-Features-%7C-Stories)
@@ -18,6 +19,7 @@
 ### Testing
 * [Testing Plans](../wiki/testing-plans)
 * [Testing Results](../wiki/testing-results)
+* [Business-Day Run Results](../wiki/Business-Day-Run-Results)
 
 ### Operations
 * [Deployment & Operations](../wiki/Deployment-&-Operations)

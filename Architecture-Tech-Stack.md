@@ -15,8 +15,18 @@
 ## Agent / LLM Layer
 **Abstracted LLM client factory** — a unified interface supporting a **local Ollama** model and two cloud providers, **OpenAI** and **Anthropic Claude** (#154), switchable via the `LLM_PROVIDER` environment variable without changing orchestration code. The default is Ollama (`llama3.1`, running on the host); OpenAI defaults to `gpt-4o-mini` and Claude to `claude-opus-5-5`. OpenAI and Claude are held to the decision schema by the provider's structured-output feature, and their errors are sanitized so API keys and response bodies never reach the logs or the audit trail. The LLM returns a single JSON `DecisionProposal` (symbol, BUY/SELL/HOLD, quantity, reasoning) that is schema-validated, with one repair attempt; it never executes trades directly. Its context includes the real paper account (cash, positions, open orders and market status) but never broker credentials (#172). Each agent trades with one of seven versioned strategy prompts (S-001 Momentum Confluence, S-002 RSI & SMA Crossover, S-003 Conservative Trend Following, S-004 Volume-Confirmed Breakout, S-005 Range-Bound Mean Reversion, S-006 Momentum Continuation, S-007 Capital Preservation), or with DYNAMIC, which picks one each cycle from data quality, the market regime and relative volume and records why (#174). An operator chooses the strategy in Settings, and every change is audited (#189). An offline replay (`POST /agent/replay`) scores a strategy on historical bars without trading (#194). If the model can't be reached, a manual cycle answers 503 and the cycle records `LLM_UNAVAILABLE` (#160).
 
+https://github.com/user-attachments/assets/49d40f6e-2b12-4f82-b793-34378a6c7292
+
+*Settings → Strategy: Conservative Trend Following (S-003). Every change is audited.*
+
+![Nov 18 audit trail: policy table for the DYNAMIC strategy's SELL of 10 NVDA](https://github.com/user-attachments/assets/b8400fb7-f2a9-4add-8c8d-1f478250fd5b)
+*DYNAMIC picked S-007 for this cycle and recorded why (Nov 18, 2026). The red "LLM: Unreachable" pill reports the server's local model, which was off that day; the cycle used the user's Claude key.*
+
 ## Job Scheduling
 **APScheduler, with Celery / Redis or inline** — **APScheduler**, running inside the API process, fires each agent's schedule (a configurable interval, **15 minutes** by default). With `SCHEDULER_EXECUTOR=celery` (the default, used locally and in Docker Compose) it queues the tick on **Redis** with a per-interval de-duplication key, and a **Celery worker** runs it. With `SCHEDULER_EXECUTOR=inline` (#184) the API process runs the tick itself and Redis is optional. We chose inline for production, because Render's free tier has no background worker; a GitHub Actions keep-alive pings the API during market hours so the free instance doesn't sleep. Either way the tick is skipped when the market is closed (Alpaca clock `is_open`) or the kill switch is on, and it evaluates each symbol in the agent's watchlist. There is no Celery Beat. A Postgres advisory lock lets only one cycle or sweep per agent run at a time, whether it was scheduled or triggered by hand (#156). Cycles cut off by a restart are closed out at startup and at the next cycle's gate (#185), and the owner can cancel a manual cycle before it validates (#199).
+
+![Autonomous schedule card: Running, every 15 minutes, next run 9:36:02 AM](https://github.com/user-attachments/assets/61f47861-149c-485d-9f47-5f83ba49a50c)
+*Per-agent schedule on Dec 1, 2026: running every 15 minutes. Ticks are skipped while the market is closed.*
 
 ## Database
 **PostgreSQL / SQLAlchemy (async)** — relational storage for trades, account equity history, LLM reasoning logs, and audit trails (including the kill-switch event log and an append-only `audit_events` log of agent-configuration changes).
@@ -26,6 +36,12 @@
 
 ## Frontend
 **Next.js 15 + Tailwind CSS** — interactive dashboard showing real-time portfolio value, positions, live agent reasoning feeds, and operator controls (Trigger Now / Kill Switch), an approvals screen, a decision timeline that can be filtered by date, action, status and policy decision (#82), Settings for the agent's watchlist, approval mode and strategy (#141, #138, #189), a strategy-replay card (#194) and an admin-only kill-switch history (#169). The timeline also shows each cycle's strategy and estimated token usage (#195), and a running manual cycle can be cancelled (#199). A centralized API client injects the JWT bearer token and handles 401s globally. Price and indicator charts use **Recharts**. Screens refresh by polling the REST API (there is no WebSocket).
+
+![Dashboard: portfolio value, equity chart and P&L cards](https://github.com/user-attachments/assets/9e86f87b-3895-43d7-8b57-42d6ccea5116)
+*Dashboard (Dec 1, 2026): portfolio value and range chart from Alpaca's portfolio history. The totals cover the paper account's whole history.*
+
+![Dashboard holdings table with allocation bars and trade statistics](https://github.com/user-attachments/assets/7df25fab-c373-4583-b9a9-339f2f811c14)
+*Holdings with each position's allocation, plus trade statistics.*
 
 ## Testing
 **PyTest** (against a real PostgreSQL) and **Vitest** — automated backend and frontend suites, with emphasis on the deterministic safety guardrails (oversized-order, low-cash, and closed-market cases must fail at the guardrail layer, and an illegal-order suite asserts that no rejected order reaches the broker).

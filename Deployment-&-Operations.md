@@ -2,6 +2,8 @@
 
 > This page mirrors [`docs/deployment.md`](https://github.com/sandhya1631/agentic-paper-trader/blob/main/docs/deployment.md) on `main`, which is the source of truth. Update the repo file first, then this page.
 
+> Screens referenced here are shown in the [User Walkthrough](../wiki/User-Walkthrough).
+
 How production is configured and operated, for anyone on the team who has to deploy,
 check, pause or roll back the agent during the Sprint 4 trading run (#187).
 

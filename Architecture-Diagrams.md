@@ -391,3 +391,5 @@ sequenceDiagram
 6. In AUTO mode the Policy layer evaluates the proposal, and only an allowed proposal is submitted to the Paper Broker.
 7. In REQUIRED mode (the default) the proposal is parked with a non-binding policy preview. If an operator approves it, the policies are re-checked against fresh account state before anything is submitted.
 8. A denied or rejected proposal is recorded without contacting the broker, and the Agent publishes the tick result.
+
+**Recorded examples (Dec 1, 2026):** [an AUTO sweep that trades](../wiki/Business-Day-Run-Results#watch-the-day) · [a REQUIRED approval](../wiki/Business-Day-Run-Results#human-approval-required-mode) · [a policy denial](../wiki/Business-Day-Run-Results#a-guardrail-denial).

@@ -19,6 +19,10 @@ feature — it's the point:
   overlapping, and cycles cut off by a restart are closed out automatically (#185). No human
   kicks off a scheduled cycle (though an operator can trigger one on demand, cancel a running
   manual cycle, pause their own scheduler, or halt all order dispatch with the kill switch).
+
+  ![Schedule running every 15 minutes](https://github.com/user-attachments/assets/61f47861-149c-485d-9f47-5f83ba49a50c)
+  *No person starts a scheduled cycle: on Dec 1, 2026 the 9:36 AM tick ran on its own ([see it run](../wiki)).*
+
 - **Deterministic indicator computation** — RSI-14, SMA-20/50, MACD, ATR-14, relative volume
   and the trend regime are computed automatically from fetched price bars every cycle, with no
   manual recalculation.
@@ -27,10 +31,17 @@ feature — it's the point:
   freshness, daily loss/order limits, kill switch) before anything reaches Alpaca. The LLM has
   no way around this check. The only path that skips the policies is the operator's clearly
   labeled manual order ticket, a human override that the kill switch still blocks.
+
+  ![P-012 FAIL in the policy table](https://github.com/user-attachments/assets/cb19480a-8abb-4713-b0b8-a854eba9362f)
+  *Every proposal is checked by the same fixed rules. Here the daily order cap stops a BUY (Dec 1, 2026).*
+
 - **Automated audit logging** — every decision (approved or blocked) is written to
   PostgreSQL automatically as part of the pipeline, with no manual logging step. Kill-switch
   changes (global halts and per-user scheduler pauses) and agent-configuration changes are
   logged the same way.
+
+  ![Audit trail: context usage and every policy result for BUY 10 GOOGL](https://github.com/user-attachments/assets/1b232887-172d-48c4-b2f2-b6dc3a93468b)
+  *Every cycle stores its strategy, rationale, prompt, raw output, market snapshot, token use, policy results and broker outcome.*
 
 ## 2. Automation of our development workflow
 

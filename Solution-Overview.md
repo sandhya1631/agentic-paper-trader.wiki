@@ -53,11 +53,22 @@ chose a **three-layer separation of concerns** specifically to contain that risk
 2. **Reasoning Layer** — the LLM only reasons over already-computed, trusted context and
    emits one structured JSON decision (BUY, SELL or HOLD, with a quantity and its reasoning).
    It cannot execute anything directly.
+
+   ![Audit trail for BUY 10 GOOGL: the prompt revision and the raw JSON decision](https://github.com/user-attachments/assets/2a7f834b-d210-42b9-877b-11d04460e23f)
+   *The exact prompt and the bare JSON decision the model returned for BUY 10 GOOGL (Dec 1, 2026). It is checked before anything else happens.*
+
 3. **Execution & Safety Layer** — deterministic code re-validates every LLM-proposed action
    against hardcoded rules (a configurable max per-symbol allocation, cash-reserve and
    trading-hours checks, daily loss/order limits, duplicate-order and kill-switch checks)
    before it ever reaches the Alpaca API. A structurally valid order is still rejected if it
    violates a safety rule.
+
+![Policy table for BUY 3 NVDA: every policy passes except P-012, the daily order cap](https://github.com/user-attachments/assets/cb19480a-8abb-4713-b0b8-a854eba9362f)
+*Dec 1, 2026, 3:38 PM: BUY 3 NVDA passes every policy except P-012 (60 orders today, the daily cap). It is denied and no order is sent.*
+
+https://github.com/user-attachments/assets/10ebf701-2a8a-4b46-8a6e-f526516865ce
+
+*The same denial on screen, from the failed check to the rejected decision.*
 
 **Alternatives we considered and rejected:**
 - *Let the LLM call the broker API directly* — rejected, because a single hallucinated
@@ -73,6 +84,17 @@ chose a **three-layer separation of concerns** specifically to contain that risk
   again against fresh account state, and only an allowed order is sent. Fully
   autonomous (AUTO) operation is also supported. Deterministic, code-level review runs in
   every mode and cannot be overridden; human approval is layered on top of it, not instead of it.
+
+![Approvals: a SELL of 5 META shares with the model's rationale and Approve and Reject buttons](https://github.com/user-attachments/assets/3ee086c9-44ee-4085-a4c5-d6b703eefc1d)
+*REQUIRED mode on Dec 1, 2026: a scheduled SELL 5 META waits for a person, with a non-binding policy preview.*
+
+https://github.com/user-attachments/assets/bb314569-ebd5-48c8-a6d0-6a3812676990
+
+*A person approves at 12:28 PM; the policies run again on fresh data before the paper order is sent.*
+
+https://github.com/user-attachments/assets/65f27fab-45f2-4d6a-bba3-98c864f6024e
+
+*Switching to AUTO shows a warning and asks for confirmation; the change is recorded in the audit log.*
 
 This separation means the system's safety properties don't depend on the LLM behaving
 well — they hold even if the LLM is wrong, inconsistent, or adversarially prompted.

@@ -13,6 +13,12 @@ For this semester, the scope is narrowed to a single-broker MVP built around the
 - Log every decision, rationale, and trade to a PostgreSQL audit trail
 - Display live portfolio performance and agent reasoning on a Next.js + Tailwind web dashboard
 
+## See it run
+
+https://github.com/user-attachments/assets/c35f145a-16d3-4540-bbfa-9b1f69a27bde
+
+*December 1, 2026, 9:36 AM ET, filmed live. The scheduled agent decides each of 15 stocks with Claude Sonnet 5.5; three BUYs pass every risk policy and go to Alpaca (paper). Full results: [Business-Day Run Results](../wiki/Business-Day-Run-Results).*
+
 ## Roles
 - Project Lead: Sandhya
 - Project Manager: Sandhya

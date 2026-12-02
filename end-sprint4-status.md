@@ -12,6 +12,9 @@ This week the team finished the last features and fixes. Orders now show as fill
 
 On December 1 we recorded a full trading day. The agent ran on its own every 15 minutes from the open to the close, and placed 60 paper trades (53 buys and 7 sells). Every trade passed the safety checks and was completed. A person approved one trade on camera. After the daily trade limit was reached, the agent's remaining 11 trades were blocked, as designed.
 
+![Trade history after the 2:38 PM sweep: three SELLs and a BUY filled](https://github.com/user-attachments/assets/e21b7f04-8e53-4d6c-b9cd-3d611cb905cd)
+*The trade history after the 2:38 PM sweep on Dec 1, 2026: three SELLs and a BUY, all filled.*
+
 ## Feature Status
 
 | Feature | Started | Design | Dev Complete | Tested | Integrated |
@@ -50,7 +53,7 @@ On December 1 we recorded a full trading day. The agent ran on its own every 15 
 - **Review and testing of all open changes (Nov 29–30)**: Purpose: check every change against its card before the recorded day. Participants: Jared, Samruddhi, Dhruv. Outcome: nine changes merged outside market hours, with the live website checked after each.
 - **Live test against the real broker and Claude (Nov 30)**: Purpose: confirm the app works with real services, not test doubles. Participants: Jared. Outcome: passed.
 - **Production check (Dec 1)**: Purpose: confirm the deployed website and its settings. Participants: Sandhya. Outcome: all checks passed.
-- **Recorded full trading day (Dec 1)**: Purpose: show the complete system trading a live market day on video. Participants: Jared, with the team. Outcome: 25 runs filmed, 60 paper trades completed, and one trade approved by a person on camera.
+- **Recorded full trading day (Dec 1)**: Purpose: show the complete system trading a live market day on video. Participants: Jared, with the team. Outcome: 25 runs filmed, 60 paper trades completed, and one trade approved by a person on camera. Results: [Business-Day Run Results](../wiki/Business-Day-Run-Results).
 - **Final presentation**: Purpose: prepare the final group project presentation. Participants: Sandhya. Outcome: presentation created.
 
 ## Changes and Major Decisions
