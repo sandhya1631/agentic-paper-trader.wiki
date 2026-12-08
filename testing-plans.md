@@ -28,7 +28,7 @@ The project succeeds if the agent loop is reliable and the guardrails and audit 
 | `cd.yml` (CD Pipeline) | Pushes to `main` | Not a test: builds and pushes the backend and frontend Docker images to GHCR |
 | `keep-alive.yml` | Every 10 min, 13:00–21:59 UTC on weekdays, and manual | Not a test: pings production `GET /health` so Render's free tier stays awake for scheduled ticks |
 
-A pull request can merge into `main` only when **Backend CI (Tests & Lint)**, **Ruff (Python lint)** and **Frontend CI (Typecheck & Build)** pass on a branch that is up to date with `main`. mypy runs but isn't required.
+A pull request can merge into `main` only when **Backend CI (Tests & Lint)**, **Ruff (Python lint)** and **Frontend CI (Typecheck & Build)** pass on a branch that is up to date with `main`. GitHub enforces this with the repository ruleset **"Protect main."** (Settings → Rules → Rulesets; it is a ruleset, not a classic branch-protection rule, so Settings → Branches lists none). The ruleset also requires a pull request and blocks force-pushes and deleting `main`, and nobody can bypass it. It requires 0 approving reviews: a teammate's review before merging is the team's practice, not a GitHub rule. mypy runs but isn't required.
 
 ## 4. Live integration tier (opt-in, #100)
 

@@ -7,7 +7,7 @@
 > Screens referenced here are shown in the [User Walkthrough](../wiki/User-Walkthrough).
 
 How production is configured and operated, for anyone on the team who has to deploy,
-check, pause or roll back the agent in production (for example during the multi-day run, #190).
+check, pause or roll back the agent in production (#187).
 
 - **Setting names only.** Never write a value (key, secret, URL with credentials) here,
   in an issue, or in chat.

@@ -1,6 +1,6 @@
 # Business-Day Run Results
 
-Tuesday, December 1, 2026: one full trading day on a local copy of the app (frozen at commit `fb4e27b`), with every scheduled sweep filmed live. It shows the BUY, SELL, human approval and policy denial that #190 asks for. The multi-day run on the deployed site is still open.
+Tuesday, December 1, 2026: one full trading day on a local copy of the app (frozen at commit `fb4e27b`), with every scheduled sweep filmed live. It shows the BUY, SELL, human approval and policy denial that #190 asks for. The multi-day run on the deployed site was not done: #190 was closed as not planned on Dec 8, with this page as its evidence.
 
 | | |
 |---|---|

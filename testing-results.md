@@ -44,4 +44,4 @@ One full trading day on a local copy of the app frozen at `fb4e27b`, with Claude
 - **1 human approval** (SELL 5 META, in REQUIRED mode) and **11 policy denials**, all by P-012 after the 60th order.
 - **0 failed cycles.**
 
-Details and the recordings: [Business-Day Run Results](../wiki/Business-Day-Run-Results). The multi-day run on the deployed site (#190) is still open.
+Details and the recordings: [Business-Day Run Results](../wiki/Business-Day-Run-Results). The multi-day run on the deployed site (#190) was not done: #190 was closed as not planned on Dec 8, and this local day is the project's trading-run evidence.
